@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DeviseConversionSelector } from "@/components/shared/devise";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Ship, Save, Loader2 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -487,6 +488,8 @@ export default function NouvelOrdrePage() {
                   value={api.taxesSelectionData}
                 />
               )}
+
+              <DeviseConversionSelector value={api.deviseData} onChange={api.setDeviseData} montantTTC={api.montantTTC} />
 
               <RecapitulatifCard
                 montantHT={api.montantHT}

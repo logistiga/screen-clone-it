@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { DeviseConversionPdfNote } from "@/components/shared/devise";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -251,6 +252,8 @@ export default function DevisPDFPage() {
                   </div>
                 </div>
               </div>
+
+              <DeviseConversionPdfNote document={devisData} montantTTC={Number(devisData.montant_ttc) || 0} />
 
               {devisData.notes && (
                 <div className="mb-3 border p-2 rounded">

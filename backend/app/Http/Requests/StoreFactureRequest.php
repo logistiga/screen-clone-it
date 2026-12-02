@@ -43,6 +43,8 @@ class StoreFactureRequest extends FormRequest
             'prime_representant' => ['nullable', 'numeric', 'min:0', 'max:999999999.99', 'regex:/^\d+(\.\d{1,2})?$/'],
             
             // Remise
+            'devise_conversion' => ['nullable', 'string', 'in:USD,EUR'],
+            'taux_conversion' => ['nullable', 'numeric', 'gt:0', 'max:100000', 'required_with:devise_conversion'],
             'remise_type' => ['nullable', 'string', 'in:pourcentage,montant'],
             'remise_valeur' => ['nullable', 'numeric', 'min:0', 'max:100'], // Max 100% pour pourcentage
             'remise_montant' => ['nullable', 'numeric', 'min:0', 'max:999999999.99'],

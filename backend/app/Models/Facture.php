@@ -31,6 +31,8 @@ class Facture extends Model
         'numero_bl',
         'montant_ht',
         'remise_type',
+        'devise_conversion',
+        'taux_conversion',
         'remise_valeur',
         'remise_montant',
         'tva',

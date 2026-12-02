@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { DEVISE_AUCUNE, deviseFromDocument, deviseToPayload, type DeviseData } from "@/lib/devise-conversion";
+import { DeviseConversionSelector } from "@/components/shared/devise";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Receipt, Save, Loader2, Users, Calendar, ArrowRight } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -97,6 +99,7 @@ export default function NouvelleFacturePage() {
   const [conventionnelData, setConventionnelData] = useState<FactureConventionnelData | null>(null);
   const [independantData, setIndependantData] = useState<FactureIndependantData | null>(null);
 
+  const [deviseData, setDeviseData] = useState<DeviseData>(DEVISE_AUCUNE);
   const [remiseData, setRemiseData] = useState<RemiseData>({
     type: "none",
     valeur: 0,
@@ -503,6 +506,7 @@ export default function NouvelleFacturePage() {
       type_operation_indep: independantData?.typeOperationIndep || null,
       prime_transitaire: conteneursData?.primeTransitaire || 0,
       prime_representant: conteneursData?.primeRepresentant || 0,
+      ...deviseToPayload(deviseData),
       remise_type: remiseData.type !== "none" ? remiseData.type : null,
       remise_valeur: remiseData.type !== "none" ? remiseData.valeur : 0,
       remise_montant: remiseData.type !== "none" ? remiseData.montantCalcule : 0,
@@ -742,6 +746,8 @@ export default function NouvelleFacturePage() {
                   value={taxesSelectionData}
                 />
               )}
+
+              <DeviseConversionSelector value={deviseData} onChange={setDeviseData} montantTTC={montantTTC} />
 
               <RecapitulatifCard
                 montantHT={montantHT}

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { DeviseConversionSelector } from "@/components/shared/devise";
 import { ChevronLeft, ChevronRight, FileText, Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -76,6 +77,7 @@ export default function DevisForm({
     conventionnelData,
     independantData,
     remiseData, setRemiseData,
+    deviseData, setDeviseData,
     taxesSelectionData,
     handleTaxesChange,
     montantHT, montantHTApresRemise, tva, css, montantTTC,
@@ -281,6 +283,8 @@ export default function DevisForm({
               value={taxesSelectionData}
             />
           )}
+
+          <DeviseConversionSelector value={deviseData} onChange={setDeviseData} montantTTC={montantTTC} />
 
           <RecapitulatifCard
             montantHT={montantHT}

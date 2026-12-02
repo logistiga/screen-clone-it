@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { DeviseConversionPdfNote } from "@/components/shared/devise";
 import { roundMoney } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -369,6 +370,8 @@ export default function OrdrePDFPage() {
                   </div>
                 </div>
               </div>
+
+              <DeviseConversionPdfNote document={ordre} montantTTC={Number(ordre.montant_ttc) || 0} />
 
               {ordre.motif_exoneration && (
                 <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded text-xs">

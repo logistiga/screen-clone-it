@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { DEVISE_AUCUNE, deviseFromDocument, deviseToPayload, type DeviseData } from "@/lib/devise-conversion";
+import { DeviseConversionSelector } from "@/components/shared/devise";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Save, Receipt, Loader2, Users, Calendar, ArrowRight } from "lucide-react";
@@ -95,6 +97,7 @@ export default function ModifierFacturePage() {
   });
 
   // Remise globale
+  const [deviseData, setDeviseData] = useState<DeviseData>(DEVISE_AUCUNE);
   const [remiseData, setRemiseData] = useState<RemiseData>({
     type: "none",
     valeur: 0,
@@ -155,6 +158,8 @@ export default function ModifierFacturePage() {
        const taxesSelectionJson = (factureData as any).taxes_selection;
        setTaxesSelectionData(getTaxesSelectionFromDocument(exonereTva, exonereCss, motif, taxesSelectionJson));
       }
+
+      setDeviseData(deviseFromDocument(factureData as any));
 
       // Initialiser la remise globale
       const remiseTypeDb = (factureData as any).remise_type;
@@ -537,6 +542,7 @@ export default function ModifierFacturePage() {
       notes: notes || null,
       categorie: categorie || undefined,
       // Remise globale
+      ...deviseToPayload(deviseData),
       remise_type: remiseData.type !== "none" ? remiseData.type : null,
       remise_valeur: remiseData.type !== "none" ? remiseData.valeur : 0,
       remise_montant: remiseData.type !== "none" ? remiseData.montantCalcule : 0,
@@ -792,6 +798,8 @@ export default function ModifierFacturePage() {
                   value={taxesSelectionData}
                 />
               )}
+
+              <DeviseConversionSelector value={deviseData} onChange={setDeviseData} montantTTC={montantTTC} />
 
               {/* Récapitulatif */}
               <RecapitulatifCard

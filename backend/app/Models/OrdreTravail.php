@@ -40,6 +40,8 @@ class OrdreTravail extends Model
         'taux_tva',
         'taux_css',
         'remise_type',
+        'devise_conversion',
+        'taux_conversion',
         'remise_valeur',
         'remise_montant',
         'created_by',

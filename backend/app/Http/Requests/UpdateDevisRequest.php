@@ -40,6 +40,8 @@ class UpdateDevisRequest extends FormRequest
             'statut' => 'sometimes|in:brouillon,envoye,accepte,refuse,expire,converti',
             
             // Remise (remise_montant est calculé automatiquement, ne pas l'accepter)
+            'devise_conversion' => ['nullable', 'string', 'in:USD,EUR'],
+            'taux_conversion' => ['nullable', 'numeric', 'gt:0', 'max:100000', 'required_with:devise_conversion'],
             'remise_type' => 'nullable|string|in:pourcentage,montant',
             'remise_valeur' => 'nullable|numeric|min:0',
             

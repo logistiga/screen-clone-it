@@ -23,6 +23,8 @@ export interface Client {
 }
 
 export interface Devis {
+  devise_conversion?: 'USD' | 'EUR' | null;
+  taux_conversion?: number | null;
   id: string;
   numero: string;
   client_id: string;
@@ -58,6 +60,8 @@ export interface Devis {
 }
 
 export interface OrdreTravail {
+  devise_conversion?: 'USD' | 'EUR' | null;
+  taux_conversion?: number | null;
   id: string;
   numero: string;
   date: string;
@@ -107,6 +111,8 @@ export interface OrdreTravail {
 }
 
 export interface Facture {
+  devise_conversion?: 'USD' | 'EUR' | null;
+  taux_conversion?: number | null;
   id: string;
   numero: string;
   date?: string;

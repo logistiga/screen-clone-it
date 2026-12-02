@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { deviseFromDocument } from "@/lib/devise-conversion";
+import { DeviseConversionSelector } from "@/components/shared/devise";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -81,6 +83,8 @@ export default function ModifierOrdrePage() {
       api.setTaxesSelectionData(api.getTaxesSelectionFromDocument(exonereTva, exonereCss, motif, taxesSelectionJson));
       api.taxesInitRef.current = true;
     }
+
+    api.setDeviseData(deviseFromDocument(ordreData as any));
 
     if ((ordreData as any).remise_type && (ordreData as any).remise_type !== "none") {
       api.setRemiseData({
@@ -460,6 +464,8 @@ export default function ModifierOrdrePage() {
                       value={api.taxesSelectionData}
                     />
                   )}
+
+                  <DeviseConversionSelector value={api.deviseData} onChange={api.setDeviseData} montantTTC={api.montantTTC} />
 
                   <RecapitulatifCard
                     montantHT={api.montantHT}

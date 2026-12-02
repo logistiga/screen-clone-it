@@ -13,3 +13,4 @@
 - OT and invoice category filters use DocumentCategory aliases on the server and reset pagination on selection, so historical categories remain searchable without rewriting documents.
 - Successful treasury writes refresh all cash/bank query aliases through the shared API response observer, and cash monthly totals read every API page; this prevents stale balances and pagination undercounts without rewriting history.
 - MCP access keys created in the app (`mcp_access_keys`, SHA-256 hash only, `lgmcp_` prefix) are verified by the MCP server through `POST /api/gpt/mcp-keys/verify` with a 60 s cache, alongside `.env` keys — admins can issue/revoke keys without touching the server.
+- International currency (USD/EUR) is an equivalent only: `devise_conversion` + `taux_conversion` frozen per devis/OT/facture, copied on conversion, shown via `src/lib/devise-conversion.ts` and the `pdf.partials.devise-conversion` Blade partial — official amounts and taxes stay in FCFA.

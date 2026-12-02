@@ -41,6 +41,8 @@ class UpdateFactureRequest extends FormRequest
             'representant_id' => 'nullable|exists:representants,id',
             
             // Remise
+            'devise_conversion' => ['nullable', 'string', 'in:USD,EUR'],
+            'taux_conversion' => ['nullable', 'numeric', 'gt:0', 'max:100000', 'required_with:devise_conversion'],
             'remise_type' => 'nullable|string|in:pourcentage,montant,none',
             'remise_valeur' => 'nullable|numeric|min:0',
             'remise_montant' => 'nullable|numeric|min:0',

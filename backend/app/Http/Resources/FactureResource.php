@@ -68,6 +68,8 @@ class FactureResource extends JsonResource
             'taux_css' => $this->taux_css,
             
             // Remise
+            'devise_conversion' => $this->devise_conversion,
+            'taux_conversion' => $this->taux_conversion !== null ? (float) $this->taux_conversion : null,
             'remise_type' => $this->remise_type,
             'remise_valeur' => (float) ($this->remise_valeur ?? 0),
             'remise_montant' => round((float) ($this->remise_montant ?? 0), 2),

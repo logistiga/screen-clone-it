@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { DeviseConversionPdfNote } from "@/components/shared/devise";
 import { roundMoney } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -397,6 +398,8 @@ export default function FacturePDFPage() {
                   </div>
                 </div>
               </div>
+
+              <DeviseConversionPdfNote document={facture} montantTTC={Number(facture.montant_ttc) || 0} />
 
               {facture.motif_exoneration && (
                 <div className="mb-3 p-2 bg-amber-50 border border-amber-200 rounded text-xs">

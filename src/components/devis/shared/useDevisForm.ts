@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { DEVISE_AUCUNE, deviseToPayload, type DeviseData } from "@/lib/devise-conversion";
 import { CategorieDocument } from "@/types/documents";
 import { TaxesSelectionData } from "@/components/shared/TaxesSelector";
 import { RemiseData } from "@/components/shared/RemiseInput";
@@ -38,6 +39,8 @@ export function useDevisForm(initial?: Partial<DevisFormState>) {
   const [remiseData, setRemiseData] = useState<RemiseData>(
     initial?.remiseData ?? { type: "none", valeur: 0, montantCalcule: 0 }
   );
+
+  const [deviseData, setDeviseData] = useState<DeviseData>(DEVISE_AUCUNE);
 
   const [taxesSelectionData, setTaxesSelectionData] = useState<TaxesSelectionData>(
     initial?.taxesSelectionData ?? {
@@ -93,6 +96,7 @@ export function useDevisForm(initial?: Partial<DevisFormState>) {
         remise_valeur: remiseData.type === "none" ? 0 : remiseData.valeur || 0,
         remise_montant: remiseData.type === "none" ? 0 : remiseData.montantCalcule || 0,
         ...toApiPayload(taxesSelectionData),
+        ...deviseToPayload(deviseData),
         ...extra,
       };
 
@@ -168,6 +172,7 @@ export function useDevisForm(initial?: Partial<DevisFormState>) {
       dateValidite,
       notes,
       remiseData,
+      deviseData,
       taxesSelectionData,
       toApiPayload,
       categorie,
@@ -187,6 +192,7 @@ export function useDevisForm(initial?: Partial<DevisFormState>) {
     conventionnelData, setConventionnelData,
     independantData, setIndependantData,
     remiseData, setRemiseData,
+    deviseData, setDeviseData,
     taxesSelectionData, setTaxesSelectionData,
     handleTaxesChange,
     taxesInitRef,

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { DEVISE_AUCUNE, deviseToPayload, type DeviseData } from "@/lib/devise-conversion";
 import { CategorieDocument, typesOperationConteneur } from "@/types/documents";
 import { TaxesSelectionData } from "@/components/shared/TaxesSelector";
 import { RemiseData } from "@/components/shared/RemiseInput";
@@ -30,6 +31,8 @@ export function useOrdreForm(initial?: OrdreFormInitial) {
   const [remiseData, setRemiseData] = useState<RemiseData>(
     initial?.remiseData ?? { type: "none", valeur: 0, montantCalcule: 0 }
   );
+
+  const [deviseData, setDeviseData] = useState<DeviseData>(DEVISE_AUCUNE);
 
   const [taxesSelectionData, setTaxesSelectionData] = useState<TaxesSelectionData>(
     initial?.taxesSelectionData ?? {
@@ -149,6 +152,7 @@ export function useOrdreForm(initial?: OrdreFormInitial) {
         remise_valeur: remiseData.type === "none" ? 0 : remiseData.valeur || 0,
         remise_montant: remiseData.type === "none" ? 0 : remiseData.montantCalcule || 0,
         ...toApiPayload(taxesSelectionData),
+        ...deviseToPayload(deviseData),
         lignes: [],
         conteneurs: [],
         lots: [],
@@ -223,7 +227,7 @@ export function useOrdreForm(initial?: OrdreFormInitial) {
 
       return data;
     },
-    [categorie, clientId, notes, remiseData, taxesSelectionData, toApiPayload, conteneursData, conventionnelData, independantData]
+    [categorie, clientId, notes, remiseData, deviseData, taxesSelectionData, toApiPayload, conteneursData, conventionnelData, independantData]
   );
 
   return {
@@ -235,6 +239,7 @@ export function useOrdreForm(initial?: OrdreFormInitial) {
     conventionnelData, setConventionnelData,
     independantData, setIndependantData,
     remiseData, setRemiseData,
+    deviseData, setDeviseData,
     taxesSelectionData, setTaxesSelectionData,
     handleTaxesChange,
     taxesInitRef,

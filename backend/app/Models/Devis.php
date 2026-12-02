@@ -32,6 +32,8 @@ class Devis extends Model
         'navire',
         'numero_bl',
         'remise_type',
+        'devise_conversion',
+        'taux_conversion',
         'remise_valeur',
         'statut',
         'notes',

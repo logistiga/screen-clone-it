@@ -159,6 +159,7 @@
     </td>
 </tr></table>
 
+@include('pdf.partials.devise-conversion')
 @if($motifExo)
     <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:4px; padding:5px; margin-bottom:8px"><b style="color:#b45309">Exonération:</b> <span style="color:#d97706">{{ $motifExo }}</span></div>
 @endif

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { deviseFromDocument } from "@/lib/devise-conversion";
 import { useNavigate, useParams } from "react-router-dom";
 import { FileText, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -76,6 +77,8 @@ export default function DevisPageShell({ mode }: Props) {
         : devisData.lignes?.length > 0 ? "operations_independantes"
         : "conteneurs");
     api.setCategorie(cat as CategorieDocument);
+
+    api.setDeviseData(deviseFromDocument(devisData as any));
 
     if ((devisData as any).remise_type && (devisData as any).remise_type !== "none") {
       api.setRemiseData({
