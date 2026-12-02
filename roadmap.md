@@ -1,5 +1,10 @@
 # Correction description des notes de débit
 
+## Suppression du badge en production
+- [x] Masquer le badge dans les paramètres de publication.
+- [x] Retirer le badge, son style et son script de la copie serveur ; renouveler la révision du cache après sauvegarde et installer la dépendance du service worker.
+- [x] Vérifier l'absence du badge sur le site de production et la version publiée : connexion disponible, aucune erreur JavaScript, HTML en cache sans badge.
+
 ## Actualisation des totaux de caisse
 - [x] Identifier les clés d’actualisation incohérentes entre les écrans de caisse et les opérations de paiement.
 - [x] Rafraîchir les soldes après les opérations financières réussies et charger toutes les pages des totaux mensuels, sans modifier les anciennes données.
