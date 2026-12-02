@@ -16,3 +16,5 @@
 - International currency (USD/EUR) is an equivalent only: `devise_conversion` + `taux_conversion` frozen per devis/OT/facture, copied on conversion, shown via `src/lib/devise-conversion.ts` and the `pdf.partials.devise-conversion` Blade partial — official amounts and taxes stay in FCFA.
 - Self-hosted releases must strip hosting-injected promotional markup, preserve production Apache rules, include service-worker dependencies and refresh the index precache revision after HTML changes — prevents copied badges and stale offline pages.
 - Document detail reads use a fresh cache key through `src/services/api/document-read.ts`, and currency totals share `DeviseConversionSummary` — avoids stale PDF inputs and inconsistent form/detail equivalents.
+
+- Client statement exports and printable views share one escaped HTML renderer and typed row preparation under the client module; invoice and payment totals stay separate to prevent double counting.

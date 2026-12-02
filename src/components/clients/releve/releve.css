@@ -1,0 +1,56 @@
+.client-statement {
+  --statement-paper: 0 0% 100%;
+  --statement-ink: 0 0% 20%;
+  --statement-muted: 0 0% 45%;
+  --statement-line: 0 0% 85%;
+  --statement-wash: 0 0% 97%;
+  --statement-header: 0 0% 27%;
+  --statement-credit: 142 60% 28%;
+  --statement-brand: 355 79% 56%;
+  width: 190mm;
+  padding: 4mm 2mm;
+  background: hsl(var(--statement-paper));
+  color: hsl(var(--statement-ink));
+  font: 11px/1.45 Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+}
+.client-statement * { box-sizing: border-box; }
+.client-statement h1, .client-statement h2, .client-statement p { margin: 0; }
+.statement-export-host { position: absolute; top: 0; left: 0; z-index: -1; width: 190mm; }
+.statement-header { display: flex; align-items: center; gap: 5mm; padding-bottom: 4mm; border-bottom: 2px solid hsl(var(--statement-brand)); }
+.statement-header img { width: 35mm; height: 15mm; object-fit: contain; }
+.statement-header h1 { font-size: 19px; font-weight: 700; }
+.statement-header p { font-size: 10px; color: hsl(var(--statement-muted)); }
+.statement-generated { margin-left: auto !important; text-align: right; white-space: nowrap; }
+.statement-client { display: flex; justify-content: space-between; gap: 6mm; padding: 5mm 0; }
+.statement-client > div:last-child { text-align: right; }
+.statement-client span { font-size: 9px; color: hsl(var(--statement-muted)); }
+.statement-client h2 { font-size: 14px; margin: 1mm 0; }
+.statement-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid hsl(var(--statement-line)); border-bottom: 1px solid hsl(var(--statement-line)); margin-bottom: 6mm; }
+.statement-summary > div { padding: 3mm; border-right: 1px solid hsl(var(--statement-line)); }
+.statement-summary > div:last-child { border-right: 0; }
+.statement-summary span { display: block; font-size: 10px; color: hsl(var(--statement-muted)); }
+.statement-summary strong { display: block; font-size: 15px; margin-top: 1mm; white-space: nowrap; }
+.statement-table-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2mm; }
+.statement-table-heading h2 { font-size: 12px; }
+.statement-table-heading span { font-size: 9px; color: hsl(var(--statement-muted)); }
+.client-statement table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9px; }
+.client-statement th { background: hsl(var(--statement-header)); color: hsl(var(--statement-paper)); font-size: 8.5px; font-weight: 600; }
+.client-statement th, .client-statement td { padding: 2.5mm 1.5mm; text-align: left; vertical-align: middle; overflow-wrap: anywhere; border-bottom: 1px solid hsl(var(--statement-line)); }
+.client-statement tbody tr:nth-child(even) { background: hsl(var(--statement-wash)); }
+.client-statement td small { display: block; margin-top: 1mm; color: hsl(var(--statement-muted)); font-size: 8px; }
+.client-statement .statement-number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 8.5px; }
+.client-statement .statement-credit { color: hsl(var(--statement-credit)); }
+.statement-date { white-space: nowrap; }
+.statement-payment td:nth-child(2) { color: hsl(var(--statement-credit)); }
+.client-statement tfoot tr { background: hsl(var(--statement-wash)); font-weight: 700; }
+.statement-col-date { width: 11%; }
+.statement-col-type { width: 11%; }
+.statement-col-reference { width: 20%; }
+.statement-col-amount, .statement-col-paid, .statement-col-due { width: 15%; }
+.statement-col-status { width: 13%; }
+.statement-note { font-size: 8.5px; color: hsl(var(--statement-muted)); margin-top: 3mm !important; }
+.statement-empty { text-align: center !important; padding: 8mm !important; }
+.statement-footer { margin-top: 7mm; padding-top: 3mm; border-top: 1px solid hsl(var(--statement-brand)); text-align: center; font-size: 7.5px; line-height: 1.6; color: hsl(var(--statement-muted)); break-inside: avoid; page-break-inside: avoid; }
+.client-statement thead { display: table-header-group; }
+.client-statement tr, .statement-header, .statement-client, .statement-summary { break-inside: avoid; page-break-inside: avoid; }

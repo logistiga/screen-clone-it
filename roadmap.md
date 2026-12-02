@@ -42,3 +42,7 @@
 - [x] Sauvegarder puis envoyer les fichiers frontend et backend en production ; migration additive exécutée seule, sans modifier les anciens documents.
 - [x] Vérifier 438 fichiers par SHA-256, les pages et MCP en HTTP 200 ; neuf PDF FCFA/USD/EUR générés sans enregistrement, montants extraits vérifiés et facture USD inspectée visuellement.
 - [ ] Vérifier l'enregistrement puis la relecture d'un document international dans une session réelle : accès utilisateur de production indisponible ; aucun document métier créé pour les tests.
+
+## Relevé client en tableau unique
+- [x] Regrouper tous les documents et paiements dans un tableau chronologique, avec références, totaux distincts et présentation compacte.
+- [x] Trois tests réussis ; téléchargement depuis la fiche client simulée, tableau unique de 11 lignes, PDF sur une page et aucune erreur JavaScript.
