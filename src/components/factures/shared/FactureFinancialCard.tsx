@@ -3,8 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { CreditCard, Wallet, Percent, TrendingUp, CheckCircle2 } from "lucide-react";
 import { formatMontant } from "@/data/mockData";
+import { DeviseConversionSummary } from "@/components/shared/devise/DeviseConversionSummary";
 
 interface FactureFinancialCardProps {
+  document?: { devise_conversion?: unknown; taux_conversion?: unknown };
   montantHT: number;
   montantTVA: number;
   montantCSS: number;
@@ -21,6 +23,7 @@ interface FactureFinancialCardProps {
 }
 
 export function FactureFinancialCard({
+  document,
   montantHT,
   montantTVA,
   montantCSS,
@@ -119,6 +122,7 @@ export function FactureFinancialCard({
           </motion.div>
 
           {/* Payment status */}
+          <DeviseConversionSummary document={document} montantTTC={montantTTC} />
           <div className="space-y-3 pt-2">
             <div className="flex justify-between items-center text-sm">
               <span className="flex items-center gap-1.5 text-muted-foreground">

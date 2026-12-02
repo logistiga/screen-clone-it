@@ -1,6 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { getApiUrl, getBackendBaseUrl } from "@/lib/runtime-config";
 import { installMutationDedupe } from "@/lib/api-dedupe";
+import { documentReadParams } from "@/services/api/document-read";
 
 // Configuration de l'API - Production: https://facturation.logistiga.com/backend/public/api
 const API_URL = getApiUrl();
@@ -156,6 +157,8 @@ export const isCookieAuthEnabled = (): boolean => useCookieAuth;
 
 api.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
+    const freshParams = documentReadParams(config.method, config.url, Date.now());
+    if (freshParams) config.params = { ...config.params, ...freshParams };
     // TOUJOURS ajouter le Bearer token si disponible (fonctionne avec session OU token)
     // Le backend Sanctum accepte les deux méthodes
     const token = getAuthToken();

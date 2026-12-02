@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { DeviseConversionPdfNote } from "@/components/shared/devise";
+import { DeviseConversionSummary } from "@/components/shared/devise/DeviseConversionSummary";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -185,8 +186,8 @@ export default function DevisPDFPage() {
             footerHeightMm,
             firstHeaderMm: 60,
             compactHeaderMm: 16,
-            lastContentMm: devisData.notes ? 50 : 40,
-            singleLastContentMm: devisData.notes ? 54 : 44,
+            lastContentMm: (devisData.notes ? 50 : 40) + (devisData.devise_conversion ? 30 : 0),
+            singleLastContentMm: (devisData.notes ? 54 : 44) + (devisData.devise_conversion ? 30 : 0),
           });
           const pages = paginatePdfRows<Row>(allRows, pagination);
 
@@ -250,6 +251,7 @@ export default function DevisPDFPage() {
                     <span className="label">Total TTC</span>
                     <span className="amount">{formatMontant(devisData.montant_ttc || 0)}</span>
                   </div>
+                  <DeviseConversionSummary compact document={devisData} montantTTC={Number(devisData.montant_ttc) || 0} />
                 </div>
               </div>
 

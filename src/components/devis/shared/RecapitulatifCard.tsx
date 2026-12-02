@@ -2,6 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Shield, Percent } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DeviseConversionSummary } from "@/components/shared/devise/DeviseConversionSummary";
+import type { DeviseData } from "@/lib/devise-conversion";
 
 interface TaxeDetail {
   code: string;
@@ -12,6 +14,7 @@ interface TaxeDetail {
 }
 
 interface RecapitulatifCardProps {
+  deviseData?: DeviseData;
   montantHT: number;
   tva: number;
   css: number;
@@ -34,6 +37,7 @@ const formatMontant = (montant: number) => {
 };
 
 export default function RecapitulatifCard({
+  deviseData,
   montantHT,
   tva,
   css,
@@ -194,6 +198,7 @@ export default function RecapitulatifCard({
             <span>Total TTC</span>
             <span className="text-primary">{formatMontant(montantTTC)}</span>
           </div>
+          <DeviseConversionSummary value={deviseData} montantTTC={montantTTC} />
         </div>
       </CardContent>
     </Card>

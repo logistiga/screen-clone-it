@@ -9,6 +9,7 @@ import type { DevisIndependantData } from "@/components/devis/forms/DevisIndepen
 import { useDocumentTaxes } from "@/hooks/useDocumentTaxes";
 
 export interface DevisFormState {
+  deviseData: DeviseData;
   categorie: CategorieDocument | "";
   clientId: string;
   dateValidite: string;
@@ -40,7 +41,7 @@ export function useDevisForm(initial?: Partial<DevisFormState>) {
     initial?.remiseData ?? { type: "none", valeur: 0, montantCalcule: 0 }
   );
 
-  const [deviseData, setDeviseData] = useState<DeviseData>(DEVISE_AUCUNE);
+  const [deviseData, setDeviseData] = useState<DeviseData>(initial?.deviseData ?? DEVISE_AUCUNE);
 
   const [taxesSelectionData, setTaxesSelectionData] = useState<TaxesSelectionData>(
     initial?.taxesSelectionData ?? {

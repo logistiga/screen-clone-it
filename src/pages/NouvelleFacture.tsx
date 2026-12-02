@@ -42,6 +42,7 @@ import {
 import ConfirmationSaveModal from "@/components/shared/ConfirmationSaveModal";
 
 interface DraftData {
+  deviseData?: DeviseData;
   categorie: CategorieDocument | "";
   clientId: string;
   dateEcheance: string;
@@ -174,10 +175,11 @@ export default function NouvelleFacturePage() {
         conventionnelData,
         independantData,
         remiseData,
+        deviseData,
         taxesSelectionData,
       });
     }
-  }, [categorie, clientId, dateEcheance, notes, currentStep, conteneursData, conventionnelData, independantData, remiseData, taxesSelectionData, save]);
+  }, [categorie, clientId, dateEcheance, notes, currentStep, conteneursData, conventionnelData, independantData, remiseData, deviseData, taxesSelectionData, save]);
 
   const handleRestoreDraft = () => {
     const draft = restore();
@@ -186,6 +188,7 @@ export default function NouvelleFacturePage() {
       setClientId(draft.clientId);
       setDateEcheance(draft.dateEcheance);
       setNotes(draft.notes);
+      setDeviseData(draft.deviseData ?? DEVISE_AUCUNE);
       setConteneursData(draft.conteneursData);
       setConventionnelData(draft.conventionnelData);
       setIndependantData(draft.independantData);
@@ -750,6 +753,7 @@ export default function NouvelleFacturePage() {
               <DeviseConversionSelector value={deviseData} onChange={setDeviseData} montantTTC={montantTTC} />
 
               <RecapitulatifCard
+                deviseData={deviseData}
                 montantHT={montantHT}
                 tva={tva}
                 css={css}

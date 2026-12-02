@@ -287,6 +287,7 @@ export default function DevisForm({
           <DeviseConversionSelector value={deviseData} onChange={setDeviseData} montantTTC={montantTTC} />
 
           <RecapitulatifCard
+            deviseData={deviseData}
             montantHT={montantHT}
             tva={tva}
             css={css}

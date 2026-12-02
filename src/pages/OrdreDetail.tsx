@@ -149,6 +149,7 @@ export default function OrdreDetailPage() {
                   <div className="grid gap-6 md:grid-cols-2">
                     <OrdreClientCard client={client} />
                     <OrdreFinancialCard
+                      document={ordre}
                       montantHT={ordre.montant_ht || 0}
                       montantTVA={ordre.montant_tva || 0}
                       montantCSS={ordre.montant_css || 0}

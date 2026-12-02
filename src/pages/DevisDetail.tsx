@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DeviseConversionSummary } from "@/components/shared/devise/DeviseConversionSummary";
 import { useNavigate, useParams } from "react-router-dom";
 import { EmailModalWithTemplate } from "@/components/EmailModalWithTemplate";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -440,6 +441,7 @@ L'équipe Logistiga`;
                   <span>Total TTC</span>
                   <span className="text-primary">{formatMontant(montantTTC)}</span>
                 </div>
+                <DeviseConversionSummary document={devisData} montantTTC={Number(montantTTC)} />
               </CardContent>
             </Card>
           </TabsContent>

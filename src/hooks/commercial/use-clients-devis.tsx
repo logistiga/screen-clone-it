@@ -124,7 +124,8 @@ export function useDevisById(id: string) {
     queryKey: ['devis', id],
     queryFn: () => devisApi.getById(id),
     enabled: !!id,
-    staleTime: STALE_TIME,
+    staleTime: 0,
+    refetchOnMount: "always",
     gcTime: CACHE_TIME,
   });
 }

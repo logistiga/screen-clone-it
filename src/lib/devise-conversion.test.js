@@ -15,4 +15,16 @@ describe("devise internationale", () => {
   it("garde le taux enregistré sur le document", () => {
     expect(deviseFromDocument({ devise_conversion: "USD", taux_conversion: "610.0000" })).toEqual({ devise: "USD", taux: 610 });
   });
+  it("recharge le choix USD envoyé pour un devis à 1 000 000 FCFA", () => {
+    const saved = deviseToPayload({ devise: "USD", taux: 600 });
+    const restored = deviseFromDocument(JSON.parse(JSON.stringify(saved)));
+    expect(restored).toEqual({ devise: "USD", taux: 600 });
+    expect(convertirDepuisFcfa(1_000_000, restored.taux)).toBe(1666.67);
+  });
+  it("recharge le choix EUR envoyé sans modifier le taux", () => {
+    const saved = deviseToPayload({ devise: "EUR", taux: 665 });
+    const restored = deviseFromDocument(JSON.parse(JSON.stringify(saved)));
+    expect(restored).toEqual({ devise: "EUR", taux: 665 });
+    expect(convertirDepuisFcfa(1_000_000, restored.taux)).toBe(1503.76);
+  });
 });

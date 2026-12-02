@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { DeviseConversionPdfNote } from "@/components/shared/devise";
+import { DeviseConversionSummary } from "@/components/shared/devise/DeviseConversionSummary";
 import { roundMoney } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -251,8 +252,8 @@ export default function OrdrePDFPage() {
             footerHeightMm,
             firstHeaderMm: 58,
             compactHeaderMm: 16,
-            lastContentMm: ordre.motif_exoneration || ordre.notes ? 86 : 76,
-            singleLastContentMm: ordre.motif_exoneration || ordre.notes ? 90 : 80,
+            lastContentMm: (ordre.motif_exoneration || ordre.notes ? 86 : 76) + (ordre.devise_conversion ? 30 : 0),
+            singleLastContentMm: (ordre.motif_exoneration || ordre.notes ? 90 : 80) + (ordre.devise_conversion ? 30 : 0),
           });
           const pages = paginatePdfRows<any>(allRows, pagination);
 
@@ -358,6 +359,7 @@ export default function OrdrePDFPage() {
                     <span className="whitespace-nowrap">Total TTC</span>
                     <span className="whitespace-nowrap tabular-nums">{formatMontant(ordre.montant_ttc)}</span>
                   </div>
+                  <DeviseConversionSummary compact document={ordre} montantTTC={Number(ordre.montant_ttc) || 0} />
                   <div className="flex justify-between items-center gap-2 py-1.5 px-3 border-b">
                     <span className="whitespace-nowrap">Payé</span>
                     <span className="whitespace-nowrap tabular-nums text-green-600 font-medium">{formatMontant(ordre.montant_paye || 0)}</span>

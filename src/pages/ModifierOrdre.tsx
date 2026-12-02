@@ -468,6 +468,7 @@ export default function ModifierOrdrePage() {
                   <DeviseConversionSelector value={api.deviseData} onChange={api.setDeviseData} montantTTC={api.montantTTC} />
 
                   <RecapitulatifCard
+                    deviseData={api.deviseData}
                     montantHT={api.montantHT}
                     tauxTva={api.taxRates.TVA}
                     tauxCss={api.taxRates.CSS}

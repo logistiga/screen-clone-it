@@ -145,6 +145,7 @@ export default function FactureDetailPage() {
                   <div className="grid gap-6 md:grid-cols-2">
                     <FactureClientCard client={client} />
                     <FactureFinancialCard
+                      document={facture}
                       montantHT={facture.montant_ht || 0}
                       montantTVA={facture.montant_tva || 0}
                       montantCSS={facture.montant_css || 0}

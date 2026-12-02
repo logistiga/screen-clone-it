@@ -803,6 +803,7 @@ export default function ModifierFacturePage() {
 
               {/* Récapitulatif */}
               <RecapitulatifCard
+                deviseData={deviseData}
                 montantHT={montantHT}
                 tva={tva}
                 css={css}

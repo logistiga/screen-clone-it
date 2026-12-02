@@ -151,6 +151,7 @@
             <tr><td>TVA ({{ $doc->taux_tva ?? 18 }}%)@if($exoTva)<span style="color:#d97706; font-size:7.5px"> (Exonéré)</span>@endif</td><td class="r">{{ $fmt($tva) }}</td></tr>
             <tr><td>CSS ({{ $doc->taux_css ?? 1 }}%)@if($exoCss)<span style="color:#d97706; font-size:7.5px"> (Exonéré)</span>@endif</td><td class="r">{{ $fmt($css) }}</td></tr>
             <tr class="ttc"><td>Total TTC</td><td class="r">{{ $fmt($ttc) }}</td></tr>
+            @include('pdf.partials.devise-recapitulatif')
             @if(!empty($avecPaiement))
                 <tr><td>Payé</td><td class="r b" style="color:#16a34a">{{ $fmt($paye) }}</td></tr>
                 <tr><td class="b">Reste à payer</td><td class="r b" style="color:{{ $ttc - $paye > 0 ? '#dc2626' : '#16a34a' }}">{{ $fmt(max(0, $ttc - $paye)) }}</td></tr>

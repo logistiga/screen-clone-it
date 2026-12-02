@@ -1,5 +1,12 @@
 # Correction description des notes de débit
 
+## Enregistrement et affichage international
+- [x] Placer « Équivalent en USD/EUR » et « Taux utilisé » sous le Total TTC dans les PDF ; garder l'encadré explicatif et les titres/numéros existants.
+- [x] Vérifier la sauvegarde serveur : DEV-2026-0077 enregistré en USD à 600, resource et PDF réel conformes ; tests de sauvegarde/relecture des trois modèles sur SQLite dédiée (38 assertions), sans toucher aux anciennes données.
+- [x] Afficher l'équivalent USD/EUR dans les récapitulatifs de création, modification et fiches des trois documents ; restaurer également la devise des brouillons.
+- [x] Tester dix règles frontend, les six formulaires en simulation, trois fiches et trois PDF navigateur ; neuf PDF serveur générés avec modèles temporaires, archives de sauvegarde valides.
+- [ ] Vérifier les écritures UI contre l'API réelle : aucune session utilisateur disponible ; simulation UI et tests de persistance isolés effectués séparément, aucune écriture métier réelle.
+
 ## Suppression du badge en production
 - [x] Masquer le badge dans les paramètres de publication.
 - [x] Retirer le badge, son style et son script de la copie serveur ; renouveler la révision du cache après sauvegarde et installer la dépendance du service worker.

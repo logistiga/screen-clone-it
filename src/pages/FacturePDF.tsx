@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { DeviseConversionPdfNote } from "@/components/shared/devise";
+import { DeviseConversionSummary } from "@/components/shared/devise/DeviseConversionSummary";
 import { roundMoney } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -247,8 +248,8 @@ export default function FacturePDFPage() {
             footerHeightMm,
             firstHeaderMm: 60,
             compactHeaderMm: 16,
-            lastContentMm: facture.motif_exoneration || facture.notes ? 52 : 42,
-            singleLastContentMm: facture.motif_exoneration || facture.notes ? 56 : 46,
+            lastContentMm: (facture.motif_exoneration || facture.notes ? 52 : 42) + (facture.devise_conversion ? 30 : 0),
+            singleLastContentMm: (facture.motif_exoneration || facture.notes ? 56 : 46) + (facture.devise_conversion ? 30 : 0),
           });
           const pages = paginatePdfRows<Row>(allRows, pagination);
 
@@ -386,6 +387,7 @@ export default function FacturePDFPage() {
                     <span>Total TTC</span>
                     <span className="amount">{formatMontant(facture.montant_ttc)}</span>
                   </div>
+                  <DeviseConversionSummary compact document={facture} montantTTC={Number(facture.montant_ttc) || 0} />
                   <div className="flex justify-between items-center gap-2 py-1 px-3 border-b">
                     <span>Payé</span>
                     <span className="amount text-green-600 font-medium">{formatMontant(facture.montant_paye || 0)}</span>

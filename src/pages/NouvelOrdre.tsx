@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DEVISE_AUCUNE, type DeviseData } from "@/lib/devise-conversion";
 import { DeviseConversionSelector } from "@/components/shared/devise";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Ship, Save, Loader2 } from "lucide-react";
@@ -34,6 +35,7 @@ import {
 import ConfirmationSaveModal from "@/components/shared/ConfirmationSaveModal";
 
 interface DraftData {
+  deviseData?: DeviseData;
   categorie: CategorieDocument | "";
   clientId: string;
   notes: string;
@@ -104,10 +106,11 @@ export default function NouvelOrdrePage() {
         conventionnelData: api.conventionnelData,
         independantData: api.independantData,
         remiseData: api.remiseData,
+        deviseData: api.deviseData,
         taxesSelectionData: api.taxesSelectionData,
       });
     }
-  }, [api.categorie, api.clientId, api.notes, currentStep, api.conteneursData, api.conventionnelData, api.independantData, api.remiseData, api.taxesSelectionData, save]);
+  }, [api.categorie, api.clientId, api.notes, currentStep, api.conteneursData, api.conventionnelData, api.independantData, api.remiseData, api.deviseData, api.taxesSelectionData, save]);
 
   const handleRestoreDraft = () => {
     const draft = restore();
@@ -115,6 +118,7 @@ export default function NouvelOrdrePage() {
       api.setCategorie(draft.categorie);
       api.setClientId(draft.clientId);
       api.setNotes(draft.notes);
+      api.setDeviseData(draft.deviseData ?? DEVISE_AUCUNE);
       api.setConteneursData(draft.conteneursData);
       api.setConventionnelData(draft.conventionnelData);
       api.setIndependantData(draft.independantData);
@@ -492,6 +496,7 @@ export default function NouvelOrdrePage() {
               <DeviseConversionSelector value={api.deviseData} onChange={api.setDeviseData} montantTTC={api.montantTTC} />
 
               <RecapitulatifCard
+                deviseData={api.deviseData}
                 montantHT={api.montantHT}
                 tauxTva={api.taxRates.TVA}
                 tauxCss={api.taxRates.CSS}

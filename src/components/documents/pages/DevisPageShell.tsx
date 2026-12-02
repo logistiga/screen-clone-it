@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { deviseFromDocument } from "@/lib/devise-conversion";
+import { DEVISE_AUCUNE, deviseFromDocument, type DeviseData } from "@/lib/devise-conversion";
 import { useNavigate, useParams } from "react-router-dom";
 import { FileText, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -22,6 +22,7 @@ import DocumentPageHeader, { DEVIS_STATUT_BADGES } from "./DocumentPageHeader";
 import { useDocumentPageData } from "./useDocumentPageData";
 
 interface DevisDraftData {
+  deviseData?: DeviseData;
   categorie: CategorieDocument | "";
   clientId: string;
   dateValidite: string;
@@ -133,6 +134,7 @@ export default function DevisPageShell({ mode }: Props) {
     api.setClientId(draft.clientId);
     api.setDateValidite(draft.dateValidite);
     api.setNotes(draft.notes);
+    api.setDeviseData(draft.deviseData ?? DEVISE_AUCUNE);
     setCurrentStep(draft.currentStep || 1);
     api.setConteneursData(draft.conteneursData);
     api.setConventionnelData(draft.conventionnelData);
@@ -156,6 +158,7 @@ export default function DevisPageShell({ mode }: Props) {
       conventionnelData: api.conventionnelData,
       independantData: api.independantData,
       remiseData: api.remiseData,
+      deviseData: api.deviseData,
     });
   }, [
     mode,
@@ -168,6 +171,7 @@ export default function DevisPageShell({ mode }: Props) {
     api.conventionnelData,
     api.independantData,
     api.remiseData,
+    api.deviseData,
   ]);
 
   // --- Mode edit : initialChildData ----------------------------------------
