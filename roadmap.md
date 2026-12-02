@@ -5,6 +5,7 @@
 - [x] Vérifier la sauvegarde serveur : DEV-2026-0077 enregistré en USD à 600, resource et PDF réel conformes ; tests de sauvegarde/relecture des trois modèles sur SQLite dédiée (38 assertions), sans toucher aux anciennes données.
 - [x] Afficher l'équivalent USD/EUR dans les récapitulatifs de création, modification et fiches des trois documents ; restaurer également la devise des brouillons.
 - [x] Tester dix règles frontend, les six formulaires en simulation, trois fiches et trois PDF navigateur ; neuf PDF serveur générés avec modèles temporaires, archives de sauvegarde valides.
+- [x] Déployer les nouveaux récapitulatifs le 02/12/2026 : sauvegarde contrôlée, 441 fichiers vérifiés, règles Apache conservées, badge absent et cache renouvelé ; neuf PDF serveur et devis réel USD conformes, connexion ordinateur/téléphone sans erreur.
 - [ ] Vérifier les écritures UI contre l'API réelle : aucune session utilisateur disponible ; simulation UI et tests de persistance isolés effectués séparément, aucune écriture métier réelle.
 
 ## Suppression du badge en production
