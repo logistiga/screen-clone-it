@@ -23,3 +23,9 @@
 ## Clés MCP dans Assistant IA
 - [x] Onglet « Clés MCP » : créer (affichée une fois), lister, révoquer ; serveur MCP accepte ces clés.
 - [x] En production (sauvegardes faites, table créée, MCP redémarré, clé inconnue refusée, clé existante OK).
+
+## Déploiement devises internationales
+- [x] Tester les équivalents USD 600 / EUR 665 FCFA et la conservation du taux enregistré : 4 tests réussis.
+- [x] Sauvegarder puis envoyer les fichiers frontend et backend en production ; migration additive exécutée seule, sans modifier les anciens documents.
+- [x] Vérifier 438 fichiers par SHA-256, les pages et MCP en HTTP 200 ; neuf PDF FCFA/USD/EUR générés sans enregistrement, montants extraits vérifiés et facture USD inspectée visuellement.
+- [ ] Vérifier l'enregistrement puis la relecture d'un document international dans une session réelle : accès utilisateur de production indisponible ; aucun document métier créé pour les tests.
