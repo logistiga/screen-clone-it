@@ -56,7 +56,7 @@ export function OrdreTableRow({
       <TableCell className="text-right font-medium">{formatMontant(ordre.montant_ttc)}</TableCell>
       <TableCell className="text-right">
         <span className={(ordre.montant_paye || 0) > 0 ? "text-emerald-600 dark:text-emerald-400" : ""}>
-          {formatMontant(ordre.montant_paye)}
+          {(ordre.montant_paye || 0) > 0 ? formatMontant(ordre.montant_paye) : "—"}
         </span>
         {resteAPayer > 0 && ordre.statut !== "facture" && (
           <div className="text-xs text-destructive">Reste: {formatMontant(resteAPayer)}</div>

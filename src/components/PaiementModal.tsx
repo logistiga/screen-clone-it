@@ -126,17 +126,6 @@ export function PaiementModal({
     },
   });
 
-  // Calcul dynamique du reste à payer selon l'exonération
-  const resteAPayerEffectif = useMemo(() => {
-    if (montantHT === 0) return montantRestant;
-    
-    const tvaAmount = exonerationData.exonereTva ? 0 : montantHT * (tauxTva / 100);
-    const cssAmount = exonerationData.exonereCss ? 0 : montantHT * (tauxCss / 100);
-    const montantEffectif = montantHT + tvaAmount + cssAmount;
-    
-    return roundMoney(Math.max(0, montantEffectif - montantDejaPaye));
-  }, [montantHT, montantDejaPaye, exonerationData, tauxTva, tauxCss, montantRestant]);
-
   // Économie calculée
   const economieExoneration = useMemo(() => {
     if (montantHT === 0) return 0;
@@ -144,6 +133,13 @@ export function PaiementModal({
     const economieCss = exonerationData.exonereCss ? montantHT * (tauxCss / 100) : 0;
     return Math.round(economieTva + economieCss);
   }, [montantHT, exonerationData, tauxTva, tauxCss]);
+
+  // Reste à payer : toujours basé sur le reste réel du document, moins l'économie d'exonération éventuelle
+  const resteAPayerEffectif = useMemo(
+    () => roundMoney(Math.max(0, montantRestant - economieExoneration)),
+    [montantRestant, economieExoneration],
+  );
+
 
   // Callback stable pour l'exonération
   const handleExonerationChange = useCallback((data: ExonerationData) => {
