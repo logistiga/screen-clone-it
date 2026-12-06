@@ -1,5 +1,11 @@
 # Correction description des notes de débit
 
+## Paiement des documents déjà exonérés
+- [x] Confirmer la double déduction dans la fenêtre de paiement : document exonéré de 1 000 000 FCFA plafonné à 810 000 FCFA.
+- [x] Déduire uniquement les nouvelles exonérations, ne pas redemander de motif ni réappliquer les exonérations existantes ; conserver les contrôles serveur et les anciennes données.
+- [x] Vérifier les régressions : 20 tests réussis, huit paiements simulés soumis avec succès sur ordinateur/téléphone, plafonds et données envoyées vérifiés ; aucune erreur d'exécution, compilation OK.
+- [ ] Vérifier un paiement connecté réel sur OT/facture : session de l'application indisponible ; aucun paiement métier effectué et aucun déploiement demandé.
+
 ## Enregistrement et affichage international
 - [x] Placer « Équivalent en USD/EUR » et « Taux utilisé » sous le Total TTC dans les PDF ; garder l'encadré explicatif et les titres/numéros existants.
 - [x] Vérifier la sauvegarde serveur : DEV-2026-0077 enregistré en USD à 600, resource et PDF réel conformes ; tests de sauvegarde/relecture des trois modèles sur SQLite dédiée (38 assertions), sans toucher aux anciennes données.

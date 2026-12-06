@@ -20,6 +20,8 @@ interface ExonerationTaxesSelectorProps {
   tauxCss?: number;
   initialData?: ExonerationData;
   montantHT: number;
+  alreadyExonereTva?: boolean;
+  alreadyExonereCss?: boolean;
 }
 
 export default function ExonerationTaxesSelector({
@@ -28,6 +30,8 @@ export default function ExonerationTaxesSelector({
   tauxCss = 1,
   initialData,
   montantHT,
+  alreadyExonereTva = false,
+  alreadyExonereCss = false,
 }: ExonerationTaxesSelectorProps) {
   const [enabled, setEnabled] = useState(
     initialData?.exonereTva || initialData?.exonereCss || false
@@ -50,22 +54,24 @@ export default function ExonerationTaxesSelector({
   // Notify parent of changes
   useEffect(() => {
     if (!enabled) {
-      onChange({ exonereTva: false, exonereCss: false, motif: "" });
+      onChange({ exonereTva: alreadyExonereTva, exonereCss: alreadyExonereCss, motif: "" });
     } else {
       onChange({ exonereTva, exonereCss, motif });
     }
-  }, [enabled, exonereTva, exonereCss, motif, onChange]);
+  }, [enabled, exonereTva, exonereCss, motif, onChange, alreadyExonereTva, alreadyExonereCss]);
 
   // Calcul des économies
-  const economieTva = exonereTva ? Math.round(montantHT * (tauxTva / 100)) : 0;
-  const economieCss = exonereCss ? Math.round(montantHT * (tauxCss / 100)) : 0;
+  const nouvelleTva = exonereTva && !alreadyExonereTva;
+  const nouvelleCss = exonereCss && !alreadyExonereCss;
+  const economieTva = nouvelleTva ? Math.round(montantHT * (tauxTva / 100)) : 0;
+  const economieCss = nouvelleCss ? Math.round(montantHT * (tauxCss / 100)) : 0;
   const economieTotal = economieTva + economieCss;
 
   const handleToggleEnabled = (checked: boolean) => {
     setEnabled(checked);
     if (!checked) {
-      setExonereTva(false);
-      setExonereCss(false);
+      setExonereTva(alreadyExonereTva);
+      setExonereCss(alreadyExonereCss);
       setMotif("");
     }
   };
@@ -103,11 +109,12 @@ export default function ExonerationTaxesSelector({
                       ? "border-amber-500 bg-amber-50 dark:bg-amber-950/20" 
                       : "hover:bg-muted/50"
                   }`}
-                  onClick={() => setExonereTva(!exonereTva)}
+                  onClick={() => { if (!alreadyExonereTva) setExonereTva(!exonereTva); }}
                 >
                   <Checkbox
                     id="exonere-tva"
                     checked={exonereTva}
+                    disabled={alreadyExonereTva}
                     onCheckedChange={(checked) => setExonereTva(!!checked)}
                     className="data-[state=checked]:bg-amber-600 data-[state=checked]:border-amber-600"
                   />
@@ -115,7 +122,8 @@ export default function ExonerationTaxesSelector({
                     <Label htmlFor="exonere-tva" className="font-medium cursor-pointer">
                       TVA ({tauxTva}%)
                     </Label>
-                    {exonereTva && montantHT > 0 && (
+                    {alreadyExonereTva && <p className="text-xs text-muted-foreground">Déjà exonérée</p>}
+                    {nouvelleTva && montantHT > 0 && (
                       <p className="text-xs text-green-600 font-medium mt-0.5">
                         Économie: {Math.round(economieTva).toLocaleString('fr-FR')} XAF
                       </p>
@@ -129,11 +137,12 @@ export default function ExonerationTaxesSelector({
                       ? "border-amber-500 bg-amber-50 dark:bg-amber-950/20" 
                       : "hover:bg-muted/50"
                   }`}
-                  onClick={() => setExonereCss(!exonereCss)}
+                  onClick={() => { if (!alreadyExonereCss) setExonereCss(!exonereCss); }}
                 >
                   <Checkbox
                     id="exonere-css"
                     checked={exonereCss}
+                    disabled={alreadyExonereCss}
                     onCheckedChange={(checked) => setExonereCss(!!checked)}
                     className="data-[state=checked]:bg-amber-600 data-[state=checked]:border-amber-600"
                   />
@@ -141,7 +150,8 @@ export default function ExonerationTaxesSelector({
                     <Label htmlFor="exonere-css" className="font-medium cursor-pointer">
                       CSS ({tauxCss}%)
                     </Label>
-                    {exonereCss && montantHT > 0 && (
+                    {alreadyExonereCss && <p className="text-xs text-muted-foreground">Déjà exonérée</p>}
+                    {nouvelleCss && montantHT > 0 && (
                       <p className="text-xs text-green-600 font-medium mt-0.5">
                         Économie: {Math.round(economieCss).toLocaleString('fr-FR')} XAF
                       </p>
@@ -151,7 +161,7 @@ export default function ExonerationTaxesSelector({
               </div>
 
               {/* Motif obligatoire */}
-              {(exonereTva || exonereCss) && (
+              {(nouvelleTva || nouvelleCss) && (
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}

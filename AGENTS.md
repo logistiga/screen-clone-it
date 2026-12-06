@@ -18,3 +18,4 @@
 - Document detail reads use a fresh cache key through `src/services/api/document-read.ts`, and currency totals share `DeviseConversionSummary` — avoids stale PDF inputs and inconsistent form/detail equivalents.
 
 - Client statement exports and printable views share one escaped HTML renderer and typed row preparation under the client module; invoice and payment totals stay separate to prevent double counting.
+- Payment modal logic and fields live in the bounded `paiement` module; payment exemption calculations only subtract newly exempt taxes and never resend unchanged exemptions, preserving the saved TTC and tax history.
