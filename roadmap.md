@@ -4,7 +4,8 @@
 - [x] Confirmer la double déduction dans la fenêtre de paiement : document exonéré de 1 000 000 FCFA plafonné à 810 000 FCFA.
 - [x] Déduire uniquement les nouvelles exonérations, ne pas redemander de motif ni réappliquer les exonérations existantes ; conserver les contrôles serveur et les anciennes données.
 - [x] Vérifier les régressions : 20 tests réussis, huit paiements simulés soumis avec succès sur ordinateur/téléphone, plafonds et données envoyées vérifiés ; aucune erreur d'exécution, compilation OK.
-- [ ] Vérifier un paiement connecté réel sur OT/facture : session de l'application indisponible ; aucun paiement métier effectué et aucun déploiement demandé.
+- [x] Déployer le 06/12/2026 : sauvegarde contrôlée, 439 fichiers vérifiés par SHA-256, règles Apache conservées, badge absent, cache renouvelé ; nouvelle fenêtre de paiement servie, connexion ordinateur/téléphone sans erreur d'exécution.
+- [ ] Vérifier un paiement connecté réel sur OT/facture : session de l'application indisponible ; aucun paiement métier effectué.
 
 ## Enregistrement et affichage international
 - [x] Placer « Équivalent en USD/EUR » et « Taux utilisé » sous le Total TTC dans les PDF ; garder l'encadré explicatif et les titres/numéros existants.
