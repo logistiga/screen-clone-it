@@ -57,5 +57,6 @@
 ## Avoirs lors des nouvelles annulations
 - [x] Bloquer les avoirs sans paiement et plafonner le crédit au montant encaissé sur factures et OT, y compris les chemins secondaires.
 - [x] Garder l'historique des paiements sans remboursement automatique lorsqu'un avoir est créé ; synchroniser l'interface.
-- [x] Tester les règles : dix tests dédiés sur SQLite isolée, six régressions de statuts et trois tests frontend ; interface simulée ordinateur/téléphone, compilation OK ; aucune donnée historique modifiée et aucun déploiement.
+- [x] Tester les règles : dix tests dédiés sur SQLite isolée, six régressions de statuts et trois tests frontend ; interface simulée ordinateur/téléphone, compilation OK ; aucune donnée historique modifiée.
 - [ ] Vérifier une annulation via un compte connecté réel : session indisponible ; aucune annulation métier effectuée.
+- [x] Déployer le 07/12/2026 : archive de sauvegarde validée, neuf fichiers serveur et 439 fichiers frontend vérifiés SHA-256, migration additive seule ; 25 anciennes annulations inchangées, règles Apache conservées, connexion ordinateur/téléphone HTTP 200 sans badge ni erreur JavaScript.
