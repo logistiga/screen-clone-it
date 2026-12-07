@@ -53,3 +53,9 @@
 ## Relevé client en tableau unique
 - [x] Regrouper tous les documents et paiements dans un tableau chronologique, avec références, totaux distincts et présentation compacte.
 - [x] Trois tests réussis ; téléchargement depuis la fiche client simulée, tableau unique de 11 lignes, PDF sur une page et aucune erreur JavaScript.
+
+## Avoirs lors des nouvelles annulations
+- [x] Bloquer les avoirs sans paiement et plafonner le crédit au montant encaissé sur factures et OT, y compris les chemins secondaires.
+- [x] Garder l'historique des paiements sans remboursement automatique lorsqu'un avoir est créé ; synchroniser l'interface.
+- [x] Tester les règles : dix tests dédiés sur SQLite isolée, six régressions de statuts et trois tests frontend ; interface simulée ordinateur/téléphone, compilation OK ; aucune donnée historique modifiée et aucun déploiement.
+- [ ] Vérifier une annulation via un compte connecté réel : session indisponible ; aucune annulation métier effectuée.

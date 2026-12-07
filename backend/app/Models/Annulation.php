@@ -16,6 +16,7 @@ class Annulation extends Model
         'document_numero',
         'client_id',
         'montant',
+        'montant_encaisse',
         'date',
         'motif',
         'avoir_genere',
@@ -28,6 +29,7 @@ class Annulation extends Model
 
     protected $casts = [
         'montant' => 'decimal:2',
+        'montant_encaisse' => 'decimal:2',
         'date' => 'date',
         'avoir_genere' => 'boolean',
         'rembourse' => 'boolean',

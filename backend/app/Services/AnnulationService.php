@@ -6,8 +6,7 @@ use App\Models\Annulation;
 use App\Models\Facture;
 use App\Models\OrdreTravail;
 use App\Models\Devis;
-use App\Models\MouvementCaisse;
-use App\Models\Configuration;
+use App\Services\Annulation\AnnulationCredit;
 use App\Services\Facture\FactureServiceFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -47,14 +46,10 @@ class AnnulationService
                 'montant' => $facture->montant_ttc,
                 'date' => now(),
                 'motif' => $motif,
-                // Toujours générer un avoir automatiquement pour les factures
-                'avoir_genere' => true,
-                'numero_avoir' => Annulation::genererNumeroAvoir(),
-                'solde_avoir' => $facture->montant_ttc,
+                ...AnnulationCredit::initialiser((float) $facture->montant_paye, $genererAvoir),
             ]);
 
-            // Annuler les paiements liés
-            $this->annulerPaiementsFacture($facture);
+            // Les encaissements restent historiques : aucun remboursement implicite.
 
             // Mettre à jour le statut de la facture
             $facture->update(['statut' => 'annulee']);
@@ -66,7 +61,7 @@ class AnnulationService
                 'facture_id' => $facture->id,
                 'facture_numero' => $facture->numero,
                 'annulation_id' => $annulation->id,
-                'avoir_genere' => $genererAvoir,
+                'avoir_genere' => $annulation->avoir_genere,
             ]);
 
             return $annulation;
@@ -113,7 +108,7 @@ class AnnulationService
                 'montant' => $montant,
                 'date' => now(),
                 'motif' => $motif,
-                'avoir_genere' => false,
+                ...AnnulationCredit::initialiser((float) $ordre->montant_paye, true),
             ]);
 
             // Mettre à jour le statut de l'ordre
@@ -169,32 +164,6 @@ class AnnulationService
 
             return $annulation;
         });
-    }
-
-    /**
-     * Annuler les paiements liés à une facture
-     */
-    protected function annulerPaiementsFacture(Facture $facture): void
-    {
-        foreach ($facture->paiements as $paiement) {
-            // Créer un mouvement de caisse d'annulation
-            MouvementCaisse::create([
-                'type' => 'sortie',
-                'montant' => $paiement->montant,
-                'date' => now(),
-                'description' => "Annulation paiement - Facture {$facture->numero}",
-                'source' => $paiement->banque_id ? 'banque' : 'caisse',
-                'banque_id' => $paiement->banque_id,
-            ]);
-
-            // Mettre à jour le solde bancaire si applicable
-            if ($paiement->banque_id) {
-                $paiement->banque->decrement('solde', $paiement->montant);
-            }
-
-            // Supprimer le paiement
-            $paiement->delete();
-        }
     }
 
     /**

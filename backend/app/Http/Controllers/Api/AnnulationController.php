@@ -42,30 +42,6 @@ class AnnulationController extends Controller
         return response()->json(AnnulationResource::collection($query->orderBy('date', 'desc')->paginate($request->get('per_page', 15)))->response()->getData(true));
     }
 
-    protected function synchroniserAnnulationsManquantes(): void
-    {
-        $ordresAnnules = OrdreTravail::where('statut', 'annule')
-            ->whereNotExists(function ($query) {
-                $query->select(DB::raw(1))->from('annulations')->whereColumn('annulations.document_id', 'ordres_travail.id')->where('annulations.type', 'ordre');
-            })->get();
-
-        foreach ($ordresAnnules as $ordre) {
-            $montantHT = (float) ($ordre->montant_ht ?? 0);
-            $montant = $ordre->montant_ttc ?? ($montantHT + (float) ($ordre->tva ?? 0) + (float) ($ordre->css ?? 0));
-            if ($montant == 0 && $montantHT > 0) $montant = $montantHT;
-            Annulation::create(['numero' => Annulation::genererNumero(), 'type' => 'ordre', 'document_id' => $ordre->id, 'document_numero' => $ordre->numero, 'client_id' => $ordre->client_id, 'montant' => $montant, 'date' => $ordre->updated_at ?? now(), 'motif' => 'Annulation enregistrée automatiquement', 'avoir_genere' => false]);
-        }
-
-        $facturesAnnulees = Facture::where('statut', 'annulee')
-            ->whereNotExists(function ($query) {
-                $query->select(DB::raw(1))->from('annulations')->whereColumn('annulations.document_id', 'factures.id')->where('annulations.type', 'facture');
-            })->get();
-
-        foreach ($facturesAnnulees as $facture) {
-            Annulation::create(['numero' => Annulation::genererNumero(), 'type' => 'facture', 'document_id' => $facture->id, 'document_numero' => $facture->numero, 'client_id' => $facture->client_id, 'montant' => $facture->montant_ttc ?? 0, 'date' => $facture->updated_at ?? now(), 'motif' => 'Annulation enregistrée automatiquement', 'avoir_genere' => true, 'numero_avoir' => Annulation::genererNumeroAvoir(), 'solde_avoir' => $facture->montant_ttc ?? 0]);
-        }
-    }
-
     public function show(Annulation $annulation): JsonResponse
     {
         // Consultation en lecture seule : la génération d'avoir passe par POST generer-avoir

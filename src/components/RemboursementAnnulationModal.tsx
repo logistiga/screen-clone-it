@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { useRembourserAnnulation } from "@/hooks/use-annulations";
 import { formatMontant } from "@/data/mockData";
+import { creditDisponible } from "@/components/annulations/annulation-credit";
 import type { Annulation } from "@/lib/api/annulations";
 import { banquesApi } from "@/lib/api/commercial";
 import { useQuery } from "@tanstack/react-query";
@@ -56,7 +57,7 @@ export function RemboursementAnnulationModal({
   useEffect(() => {
     if (annulation) {
       setFormData({
-        montant: annulation.montant,
+        montant: creditDisponible(annulation),
         mode_paiement: "especes",
         banque_id: "",
         reference: "",
@@ -89,6 +90,7 @@ export function RemboursementAnnulationModal({
 
   if (!annulation) return null;
 
+  const disponible = creditDisponible(annulation);
   const needsBanque = formData.mode_paiement === "virement" || formData.mode_paiement === "cheque";
 
   return (
@@ -109,8 +111,8 @@ export function RemboursementAnnulationModal({
               <span className="font-medium">{annulation.document_numero}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Montant de l'annulation</span>
-              <span className="font-bold text-destructive">{formatMontant(annulation.montant)}</span>
+              <span className="text-muted-foreground">Montant disponible à rembourser</span>
+              <span className="font-bold text-destructive">{formatMontant(disponible)}</span>
             </div>
           </div>
 
@@ -124,12 +126,12 @@ export function RemboursementAnnulationModal({
               onChange={(e) =>
                 setFormData({ ...formData, montant: Number(e.target.value) })
               }
-              max={annulation.montant}
+              max={disponible}
               min={0}
             />
-            {formData.montant > annulation.montant && (
+            {formData.montant > disponible && (
               <p className="text-sm text-destructive">
-                Le montant ne peut pas dépasser {formatMontant(annulation.montant)}
+                Le montant ne peut pas dépasser {formatMontant(disponible)}
               </p>
             )}
           </div>
@@ -208,7 +210,7 @@ export function RemboursementAnnulationModal({
             disabled={
               rembourser.isPending ||
               formData.montant <= 0 ||
-              formData.montant > annulation.montant ||
+              formData.montant > disponible ||
               (needsBanque && !formData.banque_id)
             }
           >

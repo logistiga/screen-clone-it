@@ -19,3 +19,5 @@
 
 - Client statement exports and printable views share one escaped HTML renderer and typed row preparation under the client module; invoice and payment totals stay separate to prevent double counting.
 - Payment modal logic and fields live in the bounded `paiement` module; payment exemption calculations only subtract newly exempt taxes and never resend unchanged exemptions, preserving the saved TTC and tax history.
+
+- Cancellation credit logic is centralized in AnnulationCredit, using a nullable receipt snapshot on new cancellations; all cancellation routes share AnnulationService and refunds consume remaining credit, preventing duplicate payouts without reconstructing history.

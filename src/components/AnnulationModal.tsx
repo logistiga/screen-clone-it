@@ -62,25 +62,28 @@ export function AnnulationModal({
     }
 
     try {
+      let annulation;
       if (documentType === "facture") {
-        await annulerFactureMutation.mutateAsync({
+        const result = await annulerFactureMutation.mutateAsync({
           factureId: documentId,
           data: {
             motif: motif.trim(),
             generer_avoir: estPaye ? genererAvoir : false,
           },
         });
+        annulation = result.annulation;
       } else {
-        await annulerOrdreMutation.mutateAsync({
+        const result = await annulerOrdreMutation.mutateAsync({
           ordreId: documentId,
           data: { motif: motif.trim() },
         });
+        annulation = result.annulation;
       }
 
-      if (estPaye && genererAvoir && documentType === "facture") {
+      if (annulation.avoir_genere) {
         toast({
           title: "Annulation avec avoir",
-          description: `La facture ${documentNumero} a été annulée et un avoir de ${formatMontant(montantPaye)} a été généré pour ${clientNom}.`,
+          description: `Le document ${documentNumero} a été annulé et un avoir de ${formatMontant(annulation.solde_avoir)} a été généré pour ${clientNom}.`,
         });
       } else {
         toast({
@@ -91,8 +94,8 @@ export function AnnulationModal({
 
       onOpenChange(false);
       setMotif("");
-      onSuccess?.(estPaye && genererAvoir);
-    } catch (error: any) {
+      onSuccess?.(annulation.avoir_genere);
+    } catch (error: unknown) {
       // L'erreur est déjà gérée dans le hook via onError
       console.error("Erreur annulation:", error);
     }
@@ -123,7 +126,7 @@ export function AnnulationModal({
                   </p>
                   <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
                     Ce document a reçu un paiement de <strong>{formatMontant(montantPaye)}</strong>.
-                    Un avoir sera généré pour le client.
+                    Le crédit client est limité au paiement encaissé.
                   </p>
                 </div>
               </div>

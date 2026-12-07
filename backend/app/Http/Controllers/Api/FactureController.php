@@ -9,7 +9,6 @@ use App\Http\Requests\AnnulerFactureRequest;
 use App\Http\Resources\FactureResource;
 use App\Http\Traits\SecureQueryParameters;
 use App\Support\DocumentCategory;
-use App\Models\Annulation;
 use App\Models\Facture;
 use App\Models\Audit;
 use App\Services\Facture\FactureServiceFactory;
@@ -215,36 +214,12 @@ class FactureController extends Controller
 
     public function annuler(AnnulerFactureRequest $request, Facture $facture): JsonResponse
     {
-        if (in_array($facture->statut, ['annulee', 'Annulée'], true)) {
-            return response()->json(['message' => 'Cette facture est déjà annulée'], 422);
-        }
-
         try {
-            DB::beginTransaction();
-            $facture = Facture::whereKey($facture->id)->lockForUpdate()->firstOrFail();
-            if (\App\Support\FactureStatut::estAnnulee($facture->statut)) {
-                DB::rollBack();
-                return response()->json(['message' => 'Cette facture est déjà annulée'], 422);
-            }
-
-            Annulation::create([
-                'facture_id' => $facture->id,
-                'motif' => $request->motif,
-                'user_id' => auth()->id(),
-                'date_annulation' => now(),
-            ]);
-
-            $facture->update(['statut' => 'annulee']);
-
+            app(\App\Services\AnnulationService::class)->annulerFacture($facture, $request->motif, true);
             Audit::log('cancel', 'facture', "Facture annulée: {$facture->numero}", $facture->id);
-
-            DB::commit();
-
             return response()->json(['message' => 'Facture annulée avec succès']);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json(['message' => 'Erreur lors de l\'annulation', 'error' => $e->getMessage()], 500);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 422, [], JSON_INVALID_UTF8_SUBSTITUTE);
         }
     }
 

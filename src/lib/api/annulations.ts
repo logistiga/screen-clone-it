@@ -16,6 +16,8 @@ export interface Annulation {
     email?: string;
   };
   montant: number;
+  montant_encaisse?: number | null;
+  montant_disponible?: number;
   date: string;
   motif: string;
   avoir_genere: boolean;

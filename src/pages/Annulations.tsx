@@ -18,6 +18,7 @@ import { formatMontant, formatDate } from "@/data/mockData";
 import { useAnnulations, useAnnulationsStats, useGenererAvoir } from "@/hooks/use-annulations";
 import { TablePagination } from "@/components/TablePagination";
 import { RemboursementAnnulationModal } from "@/components/RemboursementAnnulationModal";
+import { creditDisponible } from "@/components/annulations/annulation-credit";
 import type { Annulation } from "@/lib/api/annulations";
 import {
   DocumentStatCard,
@@ -25,25 +26,21 @@ import {
   DocumentEmptyState,
   DocumentLoadingState,
 } from "@/components/shared/documents";
-
 const typeFilterOptions = [
   { value: "all", label: "Tous les types" },
   { value: "devis", label: "Devis" },
   { value: "ordre", label: "Ordres" },
   { value: "facture", label: "Factures" },
 ];
-
 const typeColors: Record<string, string> = {
   devis: "bg-muted text-muted-foreground",
   ordre: "bg-primary/10 text-primary border-primary/20",
   facture: "bg-accent text-accent-foreground",
 };
-
 const itemVariants = {
   hidden: { opacity: 0, y: 10 },
   visible: { opacity: 1, y: 0 },
 };
-
 export default function AnnulationsPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
@@ -52,41 +49,32 @@ export default function AnnulationsPage() {
   const [selectedAnnulation, setSelectedAnnulation] = useState<Annulation | null>(null);
   const [remboursementModalOpen, setRemboursementModalOpen] = useState(false);
   const [perPage, setPerPage] = useState(15);
-
   const { data: annulationsData, isLoading } = useAnnulations({
     search: search || undefined,
     type: typeFilter !== "all" ? typeFilter : undefined,
     page,
     per_page: perPage,
   });
-
   const { data: stats } = useAnnulationsStats();
   const genererAvoir = useGenererAvoir();
-
   const annulations = annulationsData?.data || [];
   const meta = annulationsData?.meta;
-
   const hasFilters = !!search || typeFilter !== "all";
-
   const getTypeBadge = (type: string) => {
     return <Badge className={typeColors[type] || typeColors.devis}>{type.charAt(0).toUpperCase() + type.slice(1)}</Badge>;
   };
-
   const handleGenererAvoir = (annulation: Annulation) => {
     genererAvoir.mutate(annulation.id);
   };
-
   const handleRembourser = (annulation: Annulation) => {
     setSelectedAnnulation(annulation);
     setRemboursementModalOpen(true);
   };
-
   const clearFilters = () => {
     setSearch("");
     setTypeFilter("all");
     setPage(1);
   };
-
   // Loading
   if (isLoading) {
     return (
@@ -95,7 +83,6 @@ export default function AnnulationsPage() {
       </MainLayout>
     );
   }
-
   // État vide
   if (annulations.length === 0 && !hasFilters) {
     return (
@@ -108,7 +95,6 @@ export default function AnnulationsPage() {
       </MainLayout>
     );
   }
-
   return (
     <MainLayout title="Annulations & Avoirs">
       <div className="space-y-6 animate-fade-in">
@@ -119,7 +105,6 @@ export default function AnnulationsPage() {
             <p className="text-muted-foreground mt-1">Gérez les annulations et les avoirs</p>
           </div>
         </div>
-
         {/* Stats */}
         <div className="grid gap-4 md:grid-cols-4">
           <DocumentStatCard
@@ -147,14 +132,13 @@ export default function AnnulationsPage() {
           />
           <DocumentStatCard
             title="En attente"
-            value={annulations.filter(a => !a.avoir_genere).length}
+            value={annulations.filter(a => !a.avoir_genere && creditDisponible(a) > 0).length}
             icon={Clock}
             subtitle="à traiter"
             variant="warning"
             delay={0.3}
           />
         </div>
-
         {/* Filtres */}
         <DocumentFilters
           searchTerm={search}
@@ -164,7 +148,6 @@ export default function AnnulationsPage() {
           onStatutChange={(v) => { setTypeFilter(v); setPage(1); }}
           statutOptions={typeFilterOptions}
         />
-
         {/* Table */}
         <Card className="border-border/50 overflow-hidden">
           <CardContent className="p-0">
@@ -237,6 +220,8 @@ export default function AnnulationsPage() {
                             <Badge className="bg-info/20 text-info">Remboursé</Badge>
                           ) : annulation.avoir_genere ? (
                             <Badge variant="secondary">Avoir actif</Badge>
+                          ) : creditDisponible(annulation) <= 0 ? (
+                            <Badge variant="outline">Annulé sans crédit disponible</Badge>
                           ) : (
                             <Badge className="bg-warning/20 text-warning">En attente</Badge>
                           )}
@@ -254,7 +239,7 @@ export default function AnnulationsPage() {
                                 <Download className="h-4 w-4" />
                               </Button>
                             )}
-                            {!annulation.avoir_genere && (
+                            {!annulation.avoir_genere && creditDisponible(annulation) > 0 && (
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -266,7 +251,7 @@ export default function AnnulationsPage() {
                                 <FileText className="h-4 w-4" />
                               </Button>
                             )}
-                            {!annulation.rembourse && (
+                            {creditDisponible(annulation) > 0 && (
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -287,7 +272,6 @@ export default function AnnulationsPage() {
             </div>
           </CardContent>
         </Card>
-
         {/* Pagination */}
         {meta && (
           <TablePagination
@@ -300,7 +284,6 @@ export default function AnnulationsPage() {
           />
         )}
       </div>
-
       {/* Modal de remboursement */}
       <RemboursementAnnulationModal
         open={remboursementModalOpen}

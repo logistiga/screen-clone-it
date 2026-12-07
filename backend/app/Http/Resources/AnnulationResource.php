@@ -17,6 +17,8 @@ class AnnulationResource extends JsonResource
             'document_numero' => $this->document_numero,
             'client_id' => $this->client_id,
             'montant' => (float) $this->montant,
+            'montant_encaisse' => $this->montant_encaisse === null ? null : (float) $this->montant_encaisse,
+            'montant_disponible' => \App\Services\Annulation\AnnulationCredit::disponible($this->resource),
             'date' => $this->date?->toDateString(),
             'motif' => $this->motif,
             'avoir_genere' => (bool) $this->avoir_genere,

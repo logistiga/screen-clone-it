@@ -9,6 +9,7 @@ use App\Models\Facture;
 use App\Models\MouvementCaisse;
 use App\Models\Banque;
 use App\Models\Audit;
+use App\Services\Annulation\AnnulationCredit;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -36,11 +37,12 @@ class AnnulationAvoirController extends Controller
                 if ($annulation->avoir_genere) {
                     throw new \DomainException('Un avoir a déjà été généré pour cette annulation.');
                 }
+                $montant = AnnulationCredit::exigerDisponible($annulation);
                 $numeroAvoir = Annulation::genererNumeroAvoir();
                 $annulation->update([
                     'avoir_genere' => true,
                     'numero_avoir' => $numeroAvoir,
-                    'solde_avoir' => $annulation->montant,
+                    'solde_avoir' => $montant,
                 ]);
             });
 
@@ -65,8 +67,10 @@ class AnnulationAvoirController extends Controller
             return response()->json(['message' => 'Annulation non trouvée.'], 404);
         }
 
-        $montantMax = $annulation->montant_ttc ?? $annulation->montant ?? 999999999;
-        $soldeRestant = $montantMax - ($annulation->montant_rembourse ?? 0);
+        $soldeRestant = AnnulationCredit::disponible($annulation);
+        if ($soldeRestant <= 0) {
+            return response()->json(['message' => 'Aucun paiement encaissé disponible à rembourser.'], 422);
+        }
 
         $request->validate([
             'montant' => ['required', 'numeric', 'min:0.01', 'max:' . max($soldeRestant, 0.01)],
@@ -84,8 +88,8 @@ class AnnulationAvoirController extends Controller
         try {
             DB::transaction(function () use ($request, &$annulation) {
                 $annulation = Annulation::with('client')->whereKey($annulation->id)->lockForUpdate()->firstOrFail();
-                $max = (float) ($annulation->montant_ttc ?? $annulation->montant ?? 0);
-                if (round((float) $request->montant) > round($max - (float) ($annulation->montant_rembourse ?? 0))) {
+                $max = AnnulationCredit::exigerDisponible($annulation);
+                if (round((float) $request->montant) > $max) {
                     throw new \DomainException('Le montant dépasse le solde restant à rembourser.');
                 }
                 $source = in_array($request->mode_paiement, ['virement', 'cheque']) ? 'banque' : 'caisse';
@@ -96,7 +100,7 @@ class AnnulationAvoirController extends Controller
                     'date' => now(),
                     'description' => "Remboursement - Annulation {$annulation->numero} - " . ($annulation->client->nom ?? 'Client'),
                     'source' => $source,
-                    'banque_id' => $request->banque_id,
+                    'banque_id' => $source === 'banque' ? $request->banque_id : null,
                     'categorie' => 'Remboursement client',
                     'beneficiaire' => $annulation->client->nom ?? 'Client',
                     'mode_paiement' => $request->mode_paiement,
@@ -105,10 +109,13 @@ class AnnulationAvoirController extends Controller
                     'annulation_id' => $annulation->id,
                 ]);
 
-                if ($request->banque_id) {
-                    Banque::find($request->banque_id)->decrement('solde', $request->montant);
+                if ($source === 'banque') {
+                    Banque::whereKey($request->banque_id)->lockForUpdate()->firstOrFail()->decrement('solde', $request->montant);
                 }
 
+                if ($annulation->avoir_genere) {
+                    $annulation->decrement('solde_avoir', round((float) $request->montant));
+                }
                 $annulation->update([
                     'rembourse' => true,
                     'montant_rembourse' => ($annulation->montant_rembourse ?? 0) + $request->montant,
@@ -248,49 +255,41 @@ class AnnulationAvoirController extends Controller
 
     public function ensureAvoirFacture(Facture $facture): JsonResponse
     {
-        if ($facture->statut !== 'annulee') {
-            return response()->json(['message' => 'Cette facture n\'est pas annulée.'], 422);
-        }
-
         try {
-            $annulation = Annulation::where('document_id', $facture->id)
-                ->where('type', 'facture')
-                ->first();
-
-            if (!$annulation) {
-                $annulation = Annulation::create([
-                    'numero' => Annulation::genererNumero(),
-                    'type' => 'facture',
-                    'document_id' => $facture->id,
-                    'document_numero' => $facture->numero,
-                    'client_id' => $facture->client_id,
-                    'montant' => $facture->montant_ttc ?? 0,
-                    'date' => $facture->updated_at ?? now(),
-                    'motif' => 'Annulation enregistrée automatiquement',
-                    'avoir_genere' => true,
-                    'numero_avoir' => Annulation::genererNumeroAvoir(),
-                    'solde_avoir' => $facture->montant_ttc ?? 0,
-                ]);
-            } elseif (!$annulation->avoir_genere) {
-                DB::transaction(function () use ($annulation) {
-                    $annulation->update([
-                        'avoir_genere' => true,
-                        'numero_avoir' => Annulation::genererNumeroAvoir(),
-                        'solde_avoir' => $annulation->montant,
+            $annulation = DB::transaction(function () use ($facture) {
+                $facture = Facture::whereKey($facture->id)->lockForUpdate()->firstOrFail();
+                if (!\App\Support\FactureStatut::estAnnulee($facture->statut)) {
+                    throw new \DomainException("Cette facture n'est pas annulée.");
+                }
+                $annulation = Annulation::where('document_id', $facture->id)
+                    ->where('type', 'facture')->lockForUpdate()->first();
+                if (!$annulation) {
+                    $credit = AnnulationCredit::initialiser((float) $facture->montant_paye, true);
+                    if (!$credit['avoir_genere']) {
+                        throw new \DomainException('Aucun paiement encaissé pour cette facture.');
+                    }
+                    return Annulation::create([
+                        'numero' => Annulation::genererNumero(), 'type' => 'facture',
+                        'document_id' => $facture->id, 'document_numero' => $facture->numero,
+                        'client_id' => $facture->client_id, 'montant' => $facture->montant_ttc,
+                        'date' => now(), 'motif' => 'Avoir demandé après annulation', ...$credit,
                     ]);
-                });
-                $annulation->refresh();
-            }
-
-            $annulation->load('client');
-
+                }
+                if (!$annulation->avoir_genere) {
+                    $montant = AnnulationCredit::exigerDisponible($annulation);
+                    $annulation->update([
+                        'avoir_genere' => true, 'numero_avoir' => Annulation::genererNumeroAvoir(),
+                        'solde_avoir' => $montant,
+                    ]);
+                }
+                return $annulation;
+            });
             return response()->json([
                 'message' => 'Avoir disponible',
-                'annulation' => new AnnulationResource($annulation),
+                'annulation' => new AnnulationResource($annulation->load('client')),
             ]);
-
-        } catch (\Exception $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 422, [], JSON_INVALID_UTF8_SUBSTITUTE);
         }
     }
 }
