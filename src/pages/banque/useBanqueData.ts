@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useBanques, useMouvementsBancaires, useDeleteMouvementCaisse } from "@/hooks/use-commercial";
-import { format, startOfMonth } from "date-fns";
+import { format, startOfDay } from "date-fns";
 
-// Par défaut : mois en cours (évite d'afficher tout l'historique)
-const debutMoisCourant = () => startOfMonth(new Date());
+// Par défaut : journée en cours (solde du jour)
+const debutMoisCourant = () => startOfDay(new Date());
 
 export function useBanqueData() {
   const navigate = useNavigate();
