@@ -8,19 +8,20 @@ import { cn } from "@/lib/utils";
 
 interface BanqueMouvementsTableProps {
   mouvements: any[];
+  totalItems?: number;
   hasFilters: boolean;
   onClearFilters: () => void;
   onViewDocument: (m: any) => void;
   onDeleteMouvement: (m: any) => void;
 }
 
-export function BanqueMouvementsTable({ mouvements, hasFilters, onClearFilters, onViewDocument, onDeleteMouvement }: BanqueMouvementsTableProps) {
+export function BanqueMouvementsTable({ mouvements, totalItems, hasFilters, onClearFilters, onViewDocument, onDeleteMouvement }: BanqueMouvementsTableProps) {
   return (
     <Card className="overflow-hidden">
       <CardHeader className="border-b bg-muted/30">
         <CardTitle className="flex items-center justify-between">
           <span className="flex items-center gap-2"><CreditCard className="h-5 w-5 text-primary" />Mouvements bancaires</span>
-          <Badge variant="secondary">{mouvements.length} mouvement{mouvements.length > 1 ? 's' : ''}</Badge>
+          <Badge variant="secondary">{totalItems ?? mouvements.length} mouvement{(totalItems ?? mouvements.length) > 1 ? 's' : ''}</Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">

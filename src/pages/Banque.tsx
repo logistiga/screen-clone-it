@@ -39,7 +39,7 @@ export default function BanquePage() {
         <BanqueStatsCards
           totalSoldeBanques={d.totalSoldeBanques} totalEncaissements={d.totalEncaissements}
           totalDecaissements={d.totalDecaissements} soldePeriode={d.soldePeriode}
-          banquesCount={d.banques.length} encaissementsCount={d.encaissements.length} decaissementsCount={d.decaissements.length}
+          banquesCount={d.banques.length} encaissementsCount={d.encaissementsCount} decaissementsCount={d.decaissementsCount}
         />
 
         <Tabs value={d.activeTab} onValueChange={d.setActiveTab}>
@@ -65,7 +65,7 @@ export default function BanquePage() {
             />
 
             <BanqueMouvementsTable
-              mouvements={d.mouvements} hasFilters={d.hasFilters} onClearFilters={d.clearFilters}
+              mouvements={d.mouvements} totalItems={d.totalItems} hasFilters={d.hasFilters} onClearFilters={d.clearFilters}
               onViewDocument={d.handleViewDocument} onDeleteMouvement={d.setDeletingMouvement}
             />
 
