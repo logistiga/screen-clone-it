@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useBanques, useMouvementsBancaires, useDeleteMouvementCaisse } from "@/hooks/use-commercial";
-import { format } from "date-fns";
+import { format, startOfMonth } from "date-fns";
+
+// Par défaut : mois en cours (évite d'afficher tout l'historique)
+const debutMoisCourant = () => startOfMonth(new Date());
 
 export function useBanqueData() {
   const navigate = useNavigate();
@@ -9,8 +12,8 @@ export function useBanqueData() {
   const [searchTerm, setSearchTerm] = useState("");
   const [banqueFilter, setBanqueFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
-  const [dateDebut, setDateDebut] = useState<Date | undefined>();
-  const [dateFin, setDateFin] = useState<Date | undefined>();
+  const [dateDebut, setDateDebut] = useState<Date | undefined>(debutMoisCourant);
+  const [dateFin, setDateFin] = useState<Date | undefined>(() => new Date());
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [showSortieModal, setShowSortieModal] = useState(false);
@@ -47,7 +50,7 @@ export function useBanqueData() {
   const decaissementsCount = stats?.nombre_decaissements || 0;
 
   const hasFilters = !!(searchTerm || banqueFilter !== "all" || typeFilter !== "all" || dateDebut || dateFin);
-  const clearFilters = () => { setSearchTerm(""); setBanqueFilter("all"); setTypeFilter("all"); setDateDebut(undefined); setDateFin(undefined); setCurrentPage(1); };
+  const clearFilters = () => { setSearchTerm(""); setBanqueFilter("all"); setTypeFilter("all"); setDateDebut(debutMoisCourant()); setDateFin(new Date()); setCurrentPage(1); };
 
   const handleDeleteMouvement = async () => {
     if (!deletingMouvement) return;
