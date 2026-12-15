@@ -60,3 +60,9 @@
 - [x] Tester les règles : dix tests dédiés sur SQLite isolée, six régressions de statuts et trois tests frontend ; interface simulée ordinateur/téléphone, compilation OK ; aucune donnée historique modifiée.
 - [ ] Vérifier une annulation via un compte connecté réel : session indisponible ; aucune annulation métier effectuée.
 - [x] Déployer le 07/12/2026 : archive de sauvegarde validée, neuf fichiers serveur et 439 fichiers frontend vérifiés SHA-256, migration additive seule ; 25 anciennes annulations inchangées, règles Apache conservées, connexion ordinateur/téléphone HTTP 200 sans badge ni erreur JavaScript.
+
+## Session unique et mise en production
+- [x] Vérifier les connexions par cookie et par jeton, indépendantes du MCP.
+- [x] Remplacer les sessions précédentes sous verrou utilisateur et tracer les fermetures.
+- [x] Tester deux connexions, refus des anciennes sessions cookie/jeton, rafraîchissement et rollback : 9 tests PHP (35 assertions), 3 tests frontend ; retour à la connexion vérifié en navigateur simulé, compilation contrôlée.
+- [ ] Publier et déployer l’ensemble des changements prêts, après sauvegarde et contrôle des fichiers.

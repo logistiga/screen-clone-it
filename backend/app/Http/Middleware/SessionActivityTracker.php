@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\SessionManager;
 use Closure;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,6 +30,18 @@ class SessionActivityTracker
         // Si pas d'utilisateur authentifié, on continue
         if (!$user) {
             return $next($request);
+        }
+
+        if (!$this->sessionManager->hasActiveSession($user, $request)) {
+            Auth::guard('web')->logout();
+            if ($request->hasSession()) {
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
+            return response()->json([
+                'message' => 'Votre session a été fermée car ce compte s’est connecté sur un autre poste. Veuillez vous reconnecter.',
+                'error' => 'session_replaced',
+            ], 401);
         }
 
         $token = $user->currentAccessToken();

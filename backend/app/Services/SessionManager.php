@@ -4,7 +4,9 @@ namespace App\Services;
 
 use Illuminate\Http\Request;
 use Laravel\Sanctum\Contracts\HasAbilities;
-use Laravel\Sanctum\NewAccessToken;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Auth\AuthenticationException;
+use App\Models\Audit;
 use Laravel\Sanctum\PersonalAccessToken;
 use App\Models\User;
 
@@ -13,7 +15,9 @@ class SessionManager
     /**
      * Nombre maximum de sessions actives par utilisateur
      */
-    private const MAX_SESSIONS_PER_USER = 5;
+    private const MAX_SESSIONS_PER_USER = 1;
+
+    public const SESSION_TOKEN_KEY = 'auth_session_token_id';
 
     /**
      * Durée d'inactivité avant expiration (en minutes)
@@ -23,23 +27,49 @@ class SessionManager
     /**
      * Créer une nouvelle session avec métadonnées
      */
-    public function createSession(User $user, Request $request, string $tokenName = 'auth-token'): array
+    public function createSession(User $user, Request $request, string $tokenName = 'auth-token', ?int $replacingTokenId = null): array
     {
-        // Vérifier et appliquer la limite de sessions
-        $this->enforceSessionLimit($user);
+        return DB::transaction(function () use ($user, $request, $tokenName, $replacingTokenId) {
+            // Serialize logins and refreshes on the account, even on different servers.
+            User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if ($replacingTokenId !== null && !$user->tokens()->whereKey($replacingTokenId)->exists()) {
+                throw new AuthenticationException('Session remplacée par une nouvelle connexion.');
+            }
+            foreach ($user->tokens()->get() as $previous) {
+                if ($previous->id !== $replacingTokenId) {
+                    Audit::create([
+                        'user_id' => $user->id, 'action' => 'session_replaced', 'module' => 'security',
+                        'details' => 'Session fermée après une nouvelle connexion au même compte.',
+                        'ip_address' => $request->ip(), 'user_agent' => $request->userAgent(),
+                        'old_values' => $previous->only(['id', 'ip_address', 'device_type', 'browser', 'platform']),
+                    ]);
+                }
+                $previous->delete();
+            }
+            $tokenResult = $user->createToken($tokenName);
+            $token = $tokenResult->accessToken;
+            $this->updateTokenMetadata($token, $request);
+            if ($request->hasSession()) {
+                $request->session()->put(self::SESSION_TOKEN_KEY, $token->id);
+            }
+            return ['token' => $tokenResult, 'accessToken' => $token,
+                'plainTextToken' => $tokenResult->plainTextToken];
+        });
+    }
 
-        // Créer le token
-        $tokenResult = $user->createToken($tokenName);
-        
-        // Récupérer le token et ajouter les métadonnées
-        $token = $tokenResult->accessToken;
-        $this->updateTokenMetadata($token, $request);
+    public function hasActiveSession(User $user, Request $request): bool
+    {
+        $id = $this->currentTokenId($user, $request);
+        return $id !== null && $user->tokens()->whereKey($id)->exists();
+    }
 
-        return [
-            'token' => $tokenResult,
-            'accessToken' => $token,
-            'plainTextToken' => $tokenResult->plainTextToken,
-        ];
+    private function currentTokenId(User $user, ?Request $request = null): ?int
+    {
+        $token = $user->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) return $token->id;
+        $request ??= request();
+        $id = $request->hasSession() ? $request->session()->get(self::SESSION_TOKEN_KEY) : null;
+        return is_numeric($id) ? (int) $id : null;
     }
 
     /**
@@ -48,7 +78,7 @@ class SessionManager
     public function updateTokenMetadata(PersonalAccessToken $token, Request $request): void
     {
         $userAgent = $request->userAgent() ?? 'Unknown';
-        $parsedAgent = $this->parseUserAgent($userAgent);
+        $parsedAgent = SessionDevice::parse($userAgent);
 
         $token->update([
             'ip_address' => $this->getClientIp($request),
@@ -90,7 +120,7 @@ class SessionManager
             return false;
         }
 
-        return $token->last_active_at->addMinutes(self::IDLE_TIMEOUT_MINUTES)->isPast();
+        return \Illuminate\Support\Carbon::parse($token->last_active_at)->addMinutes(self::IDLE_TIMEOUT_MINUTES)->isPast();
     }
 
     /**
@@ -98,18 +128,7 @@ class SessionManager
      */
     public function enforceSessionLimit(User $user): void
     {
-        $activeSessions = $user->tokens()
-            ->orderBy('last_active_at', 'desc')
-            ->get();
-
-        // Si on dépasse la limite, supprimer les sessions les plus anciennes
-        if ($activeSessions->count() >= self::MAX_SESSIONS_PER_USER) {
-            $sessionsToRemove = $activeSessions->slice(self::MAX_SESSIONS_PER_USER - 1);
-            
-            foreach ($sessionsToRemove as $session) {
-                $session->delete();
-            }
-        }
+        $user->tokens()->delete();
     }
 
     /**
@@ -117,8 +136,7 @@ class SessionManager
      */
     public function getActiveSessions(User $user): array
     {
-        $currentToken = $user->currentAccessToken();
-        $currentTokenId = ($currentToken instanceof PersonalAccessToken) ? $currentToken->id : null;
+        $currentTokenId = $this->currentTokenId($user);
 
         return $user->tokens()
             ->orderBy('last_active_at', 'desc')
@@ -132,7 +150,7 @@ class SessionManager
                     'browser' => $token->browser ?? 'Unknown',
                     'platform' => $token->platform ?? 'Unknown',
                     'location' => $token->location,
-                    'last_active_at' => $token->last_active_at?->toIso8601String(),
+                    'last_active_at' => $token->last_active_at ? \Illuminate\Support\Carbon::parse($token->last_active_at)->toIso8601String() : null,
                     'created_at' => $token->created_at->toIso8601String(),
                     'is_current' => $token->id === $currentTokenId,
                     'is_expired' => $this->isSessionExpired($token),
@@ -153,8 +171,7 @@ class SessionManager
         }
 
         // Ne pas permettre de révoquer sa propre session actuelle via cette méthode
-        $currentToken = $user->currentAccessToken();
-        if (($currentToken instanceof PersonalAccessToken) && $currentToken->id === $tokenId) {
+        if ($this->currentTokenId($user) === $tokenId) {
             return false;
         }
 
@@ -167,8 +184,7 @@ class SessionManager
      */
     public function revokeOtherSessions(User $user): int
     {
-        $currentToken = $user->currentAccessToken();
-        $currentTokenId = ($currentToken instanceof PersonalAccessToken) ? $currentToken->id : null;
+        $currentTokenId = $this->currentTokenId($user);
 
         if (!$currentTokenId) {
             // En mode SPA cookie, on révoque tout (pas de token DB courant)
@@ -227,71 +243,6 @@ class SessionManager
         }
 
         return $request->ip() ?? 'unknown';
-    }
-
-    /**
-     * Parser le User-Agent
-     */
-    private function parseUserAgent(string $userAgent): array
-    {
-        $result = [
-            'device_type' => 'desktop',
-            'browser' => 'Unknown',
-            'platform' => 'Unknown',
-        ];
-
-        // Détection du type d'appareil
-        if (preg_match('/Mobile|Android.*Mobile|iPhone|iPod/i', $userAgent)) {
-            $result['device_type'] = 'mobile';
-        } elseif (preg_match('/iPad|Android(?!.*Mobile)|Tablet/i', $userAgent)) {
-            $result['device_type'] = 'tablet';
-        }
-
-        // Détection du navigateur
-        if (preg_match('/Chrome\/[\d.]+/i', $userAgent) && !preg_match('/Edge|Edg/i', $userAgent)) {
-            preg_match('/Chrome\/([\d.]+)/i', $userAgent, $matches);
-            $result['browser'] = 'Chrome ' . ($matches[1] ?? '');
-        } elseif (preg_match('/Firefox\/[\d.]+/i', $userAgent)) {
-            preg_match('/Firefox\/([\d.]+)/i', $userAgent, $matches);
-            $result['browser'] = 'Firefox ' . ($matches[1] ?? '');
-        } elseif (preg_match('/Safari\/[\d.]+/i', $userAgent) && !preg_match('/Chrome|Chromium/i', $userAgent)) {
-            preg_match('/Version\/([\d.]+)/i', $userAgent, $matches);
-            $result['browser'] = 'Safari ' . ($matches[1] ?? '');
-        } elseif (preg_match('/Edge|Edg\//i', $userAgent)) {
-            preg_match('/Edg?\/([\d.]+)/i', $userAgent, $matches);
-            $result['browser'] = 'Edge ' . ($matches[1] ?? '');
-        } elseif (preg_match('/MSIE|Trident/i', $userAgent)) {
-            $result['browser'] = 'Internet Explorer';
-        } elseif (preg_match('/Opera|OPR\//i', $userAgent)) {
-            $result['browser'] = 'Opera';
-        }
-
-        // Détection du système d'exploitation
-        if (preg_match('/Windows NT ([\d.]+)/i', $userAgent, $matches)) {
-            $versions = [
-                '10.0' => 'Windows 10/11',
-                '6.3' => 'Windows 8.1',
-                '6.2' => 'Windows 8',
-                '6.1' => 'Windows 7',
-            ];
-            $result['platform'] = $versions[$matches[1]] ?? 'Windows';
-        } elseif (preg_match('/Mac OS X ([\d_]+)/i', $userAgent, $matches)) {
-            $version = str_replace('_', '.', $matches[1]);
-            $result['platform'] = 'macOS ' . $version;
-        } elseif (preg_match('/iPhone OS ([\d_]+)/i', $userAgent, $matches)) {
-            $version = str_replace('_', '.', $matches[1]);
-            $result['platform'] = 'iOS ' . $version;
-        } elseif (preg_match('/Android ([\d.]+)/i', $userAgent, $matches)) {
-            $result['platform'] = 'Android ' . $matches[1];
-        } elseif (preg_match('/Linux/i', $userAgent)) {
-            $result['platform'] = 'Linux';
-        }
-
-        // Nettoyer les versions
-        $result['browser'] = trim($result['browser']);
-        $result['platform'] = trim($result['platform']);
-
-        return $result;
     }
 
     /**

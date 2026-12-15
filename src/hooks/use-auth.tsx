@@ -1,9 +1,11 @@
-import { createContext, useContext, useEffect, useState, useRef, useCallback, ReactNode, type Context } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode, type Context } from 'react';
+import { useAuthPermissions } from './use-auth-permissions';
+import { useAuthSession } from './use-auth-session';
+import { useSessionRevocation } from './use-session-revocation';
 import {
   fetchCurrentUser,
   loginRequest,
   logoutRequest,
-  refreshTokenRequest,
   getAuthToken,
   setAuthToken,
   removeAuthToken,
@@ -56,10 +58,6 @@ const AuthContext: Context<AuthContextType | undefined> =
   createContext<AuthContextType | undefined>(undefined);
 (globalThis as any)[AUTH_CONTEXT_KEY] = AuthContext;
 
-// Configuration du refresh automatique
-const TOKEN_REFRESH_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
-const INACTIVITY_THRESHOLD_MS = 60 * 60 * 1000; // 1 heure sans activité = pas de refresh
-
 interface AuthProviderProps {
   children: ReactNode;
 }
@@ -67,168 +65,10 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const clearRevokedUser = useCallback(() => setUser(null), []);
+  useSessionRevocation(!!user, clearRevokedUser);
   
-  // Refs pour le tracking d'activité et les timers
-  const lastActivityRef = useRef<number>(Date.now());
-  const refreshTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const isRefreshingRef = useRef<boolean>(false);
-
-  // Mettre à jour le timestamp de dernière activité
-  const updateLastActivity = useCallback(() => {
-    lastActivityRef.current = Date.now();
-  }, []);
-
-  // Vérifier si l'utilisateur est actif récemment
-  const isUserActive = useCallback(() => {
-    return Date.now() - lastActivityRef.current < INACTIVITY_THRESHOLD_MS;
-  }, []);
-
-  // Rafraîchir la session
-  const refreshSession = useCallback(async (): Promise<boolean> => {
-    // Éviter les appels simultanés
-    if (isRefreshingRef.current) {
-      return false;
-    }
-
-    // Ne pas rafraîchir si l'utilisateur est inactif
-    if (!isUserActive()) {
-      console.log('[Auth] Utilisateur inactif, skip du refresh');
-      return false;
-    }
-
-    // En mode cookie/session, pas besoin de refresh token : on revalide juste l'utilisateur.
-    if (isCookieAuthEnabled()) {
-      isRefreshingRef.current = true;
-      try {
-        const userData = await fetchCurrentUser();
-        setUser(userData);
-        return true;
-      } catch (error) {
-        console.error('[Auth] Erreur session cookie:', error);
-        if ((error as any)?.response?.status === 401) {
-          removeAuthToken();
-          resetCsrf();
-          setUser(null);
-        }
-        return false;
-      } finally {
-        isRefreshingRef.current = false;
-      }
-    }
-
-    // Mode Bearer token
-    const token = getAuthToken();
-    if (!token) {
-      return false;
-    }
-
-    isRefreshingRef.current = true;
-
-    try {
-      const refreshData = await refreshTokenRequest();
-      if (refreshData?.token) {
-        setAuthToken(refreshData.token);
-      }
-
-      console.log('[Auth] Token rafraîchi avec succès');
-
-      const userData = await fetchCurrentUser();
-      setUser(userData);
-
-      return true;
-    } catch (error) {
-      console.error('[Auth] Erreur lors du rafraîchissement:', error);
-      if ((error as any)?.response?.status === 401) {
-        removeAuthToken();
-        resetCsrf();
-        setUser(null);
-      }
-      return false;
-    } finally {
-      isRefreshingRef.current = false;
-    }
-  }, [isUserActive]);
-
-  // Démarrer le timer de refresh automatique
-  const startRefreshTimer = useCallback(() => {
-    // Nettoyer l'ancien timer
-    if (refreshTimerRef.current) {
-      clearInterval(refreshTimerRef.current);
-    }
-
-    // Créer un nouveau timer
-    refreshTimerRef.current = setInterval(async () => {
-      if (user && isUserActive()) {
-        await refreshSession();
-      }
-    }, TOKEN_REFRESH_INTERVAL_MS);
-  }, [user, isUserActive, refreshSession]);
-
-  // Arrêter le timer de refresh
-  const stopRefreshTimer = useCallback(() => {
-    if (refreshTimerRef.current) {
-      clearInterval(refreshTimerRef.current);
-      refreshTimerRef.current = null;
-    }
-  }, []);
-
-  // Tracking des événements utilisateur pour détecter l'activité
-  useEffect(() => {
-    const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
-    
-    const handleActivity = () => {
-      updateLastActivity();
-    };
-
-    // Ajouter les listeners
-    events.forEach(event => {
-      window.addEventListener(event, handleActivity, { passive: true });
-    });
-
-    // Cleanup
-    return () => {
-      events.forEach(event => {
-        window.removeEventListener(event, handleActivity);
-      });
-    };
-  }, [updateLastActivity]);
-
-  // Gérer le timer de refresh basé sur l'état d'authentification
-  useEffect(() => {
-    if (user) {
-      startRefreshTimer();
-    } else {
-      stopRefreshTimer();
-    }
-
-    return () => {
-      stopRefreshTimer();
-    };
-  }, [user, startRefreshTimer, stopRefreshTimer]);
-
-  // Refresh quand l'onglet redevient visible après une période d'inactivité
-  useEffect(() => {
-    const handleVisibilityChange = async () => {
-      if (document.visibilityState === 'visible' && user) {
-        // Si l'onglet redevient visible, vérifier la session
-        const timeSinceLastActivity = Date.now() - lastActivityRef.current;
-        
-        // Si plus de 5 minutes d'inactivité, rafraîchir
-        if (timeSinceLastActivity > 60 * 1000) {
-          console.log('[Auth] Onglet redevenu visible, vérification de la session');
-          await refreshSession();
-        }
-        
-        updateLastActivity();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, [user, refreshSession, updateLastActivity]);
+  const { refreshSession, updateLastActivity, stopRefreshTimer } = useAuthSession(user, setUser);
 
   // Vérifier la session au chargement
   const checkAuthStatus = useCallback(async () => {
@@ -383,59 +223,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(updatedUser);
   };
 
-  const normalizeNames = (items?: NamedEntity[] | string[]): string[] => {
-    if (!items) return [];
-    return items
-      .map((item) => (typeof item === 'string' ? item : item?.name))
-      .filter((v): v is string => typeof v === 'string' && v.length > 0);
-  };
-
-  const hasRole = (role: string): boolean => {
-    if (!user) return false;
-    // Normalize role for comparison (lowercase, trim)
-    const normalizedRole = role.toLowerCase().trim();
-    const userRole = user.role?.toLowerCase().trim();
-    if (userRole === normalizedRole) return true;
-    const roles = normalizeNames(user.roles).map(r => r.toLowerCase().trim());
-    return roles.includes(normalizedRole);
-  };
-
-  const hasPermission = (permission: string): boolean => {
-    if (!user) return false;
-    
-    // DEBUG (dev only): Log user data pour diagnostic sans polluer la prod
-    if (import.meta.env.DEV) {
-      console.log('[Auth] hasPermission check:', {
-        permission,
-        userRole: user.role,
-        userRoles: user.roles,
-        userPermissions: user.permissions,
-      });
-    }
-    
-    // Super-users: accès total (le backend applique aussi ses propres règles)
-    const userRole = user.role?.toLowerCase().trim();
-    if (userRole === 'admin' || userRole === 'administrateur' || userRole === 'directeur') {
-      if (import.meta.env.DEV) {
-        console.log('[Auth] Bypass admin/directeur détecté via user.role');
-      }
-      return true;
-    }
-    // Compat: certains backends peuvent ne pas remplir le champ `role` mais remplir `roles`.
-    if (hasRole('administrateur') || hasRole('directeur')) {
-      if (import.meta.env.DEV) {
-        console.log('[Auth] Bypass admin/directeur détecté via hasRole()');
-      }
-      return true;
-    }
-    
-    const perms = normalizeNames(user.permissions);
-    const hasIt = perms.includes(permission);
-    if (import.meta.env.DEV) {
-      console.log('[Auth] Permissions normalisées:', perms, '→ has', permission, '=', hasIt);
-    }
-    return hasIt;
-  };
+  const { hasRole, hasPermission } = useAuthPermissions(user);
 
   return (
     <AuthContext.Provider

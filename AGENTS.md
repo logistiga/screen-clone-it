@@ -21,3 +21,6 @@
 - Payment modal logic and fields live in the bounded `paiement` module; payment exemption calculations only subtract newly exempt taxes and never resend unchanged exemptions, preserving the saved TTC and tax history.
 
 - Cancellation credit logic is centralized in AnnulationCredit, using a nullable receipt snapshot on new cancellations; all cancellation routes share AnnulationService and refunds consume remaining credit, preventing duplicate payouts without reconstructing history.
+
+- User logins and bearer refreshes serialize on a locked User row; browser cookie sessions carry their personal-token ID and protected routes verify it after Sanctum authentication, so replacing a login also invalidates old cookie sessions without affecting MCP keys.
+- Auth session timers, permission checks and forced-session notifications live in separate bounded hooks; the provider composes them so security changes stay reviewable.

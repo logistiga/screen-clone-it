@@ -61,7 +61,7 @@ require __DIR__.'/api_automation.php';
 // ============================================
 // ROUTES PROTÉGÉES (auth:sanctum + user.active)
 // ============================================
-Route::middleware(['auth:sanctum', 'user.active'])->group(function () {
+Route::middleware(['auth:sanctum', 'session.track', 'user.active'])->group(function () {
 
     // Suggestions descriptions (accessible à tous les connectés)
     Route::get('descriptions/suggestions', [DescriptionSuggestionController::class, 'search']);

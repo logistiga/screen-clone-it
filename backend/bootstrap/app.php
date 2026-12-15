@@ -61,9 +61,6 @@ return Application::configure(basePath: dirname(__DIR__))
             // 6. Logging sécurité (auth, exports, opérations sensibles)
             \App\Http\Middleware\SecurityAuditLog::class,
             
-            // 7. Tracking d'activité de session (idle timeout)
-            \App\Http\Middleware\SessionActivityTracker::class,
-
             // 8. Anti double soumission serveur (écritures identiques rapprochées)
             \App\Http\Middleware\PreventDuplicateSubmission::class,
         ]);

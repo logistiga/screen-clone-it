@@ -2,6 +2,7 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { getApiUrl, getBackendBaseUrl } from "@/lib/runtime-config";
 import { installMutationDedupe } from "@/lib/api-dedupe";
 import { documentReadParams } from "@/services/api/document-read";
+import { SESSION_INVALIDATED_EVENT, sessionInvalidationMessage } from '@/services/api/session-revocation';
 
 // Configuration de l'API - Production: https://facturation.logistiga.com/backend/public/api
 const API_URL = getApiUrl();
@@ -227,6 +228,11 @@ api.interceptors.response.use(
     // NOTE: Ne pas rediriger automatiquement ici car cela crée des boucles.
     // La redirection est gérée par ProtectedRoute et le contexte Auth.
     if (error.response?.status === 401) {
+      const message = sessionInvalidationMessage(error.response.status, error.config?.url, error.response.data);
+      if (message) {
+        removeAuthToken();
+        window.dispatchEvent(new CustomEvent(SESSION_INVALIDATED_EVENT, { detail: message }));
+      }
       // Reset CSRF state
       resetCsrf();
       

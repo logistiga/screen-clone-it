@@ -14,22 +14,15 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
-
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-
     public function __construct(
         private SessionManager $sessionManager,
         private AccountLockoutService $lockoutService,
         private SuspiciousLoginDetector $suspiciousLoginDetector
     ) {}
-
-    /**
-     * IMPORTANT: Spatie 'permissions' relation ne contient que les permissions directes.
-     * Pour le contrôle d'accès UI, on renvoie les permissions EFFECTIVES (rôles + direct).
-     */
     private function serializeAuthUser(User $user): User
     {
         $user->loadMissing('roles');
@@ -42,7 +35,6 @@ class AuthController extends Controller
     public function login(LoginRequest $request): JsonResponse
     {
         $email = strtolower($request->email);
-
         // Vérifier si le compte est verrouillé
         $lockoutInfo = $this->lockoutService->getLockoutInfo($email);
         if ($lockoutInfo) {
@@ -59,7 +51,6 @@ class AuthController extends Controller
         }
 
         $user = User::where('email', $email)->first();
-
         if (!$user || !Hash::check($request->password, $user->password)) {
             // Enregistrer l'échec
             $attemptResult = $this->lockoutService->recordFailedAttempt($email, $request);
@@ -91,30 +82,17 @@ class AuthController extends Controller
         $this->lockoutService->recordSuccessfulLogin($email, $request);
 
         $user->updateDerniereConnexion();
-
         Audit::log('login', 'auth', 'Connexion réussie');
 
-        // ================================
-        // Sanctum SPA (cookies / session)
-        // ================================
-        // Si la requête est "stateful" (Origin dans SANCTUM_STATEFUL_DOMAINS),
-        // EnsureFrontendRequestsAreStateful démarre la session et Auth::login()
-        // créera le cookie laravel_session.
         Auth::login($user);
         if ($request->hasSession()) {
             $request->session()->regenerate();
         }
 
-        // =========================================
-        // Tokens (pour compatibilité + suivi sessions)
-        // =========================================
-        // Créer la session/token avec métadonnées AVANT l'analyse de sécurité
-        // pour pouvoir révoquer la session si bloquée par l'admin
         $sessionData = $this->sessionManager->createSession($user, $request);
         $token = $sessionData['plainTextToken'];
         $sessionTokenId = $sessionData['accessToken']->id ?? null;
 
-        // Les administrateurs/directeurs ne sont pas soumis à la vérification de connexion suspecte
         $isAdminUser = $user->hasAnyRole(['administrateur', 'admin', 'directeur']);
 
         $loginAnalysis = ['is_suspicious' => false, 'reasons' => [], 'ip_address' => $request->ip()];
@@ -166,6 +144,11 @@ class AuthController extends Controller
     {
         Audit::log('logout', 'auth', 'Déconnexion');
 
+        $user = $request->user();
+        $current = $user?->currentAccessToken();
+        $tokenId = $current instanceof \Laravel\Sanctum\PersonalAccessToken ? $current->id
+            : ($request->hasSession() ? $request->session()->get(SessionManager::SESSION_TOKEN_KEY) : null);
+
         // 1) Logout session (Sanctum SPA)
         Auth::guard('web')->logout();
         if ($request->hasSession()) {
@@ -174,12 +157,8 @@ class AuthController extends Controller
         }
 
         // 2) Révoquer le token courant si présent (compat Bearer)
-        $user = $request->user();
-        if ($user) {
-            $current = $user->currentAccessToken();
-            if ($current) {
-                $current->delete();
-            }
+        if ($user && $tokenId) {
+            $user->tokens()->whereKey($tokenId)->delete();
         }
 
         return response()->json(['message' => 'Déconnexion réussie']);
@@ -228,9 +207,6 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * Rafraîchir le token (prolonger la session)
-     */
     public function refreshToken(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -239,20 +215,15 @@ class AuthController extends Controller
             return response()->json(['message' => 'Non authentifié'], 401);
         }
 
-        // En mode Sanctum SPA (session cookie), il n'y a parfois PAS de token courant.
         $current = $user->currentAccessToken();
-        if (!$current) {
+        if (!$current instanceof \Laravel\Sanctum\PersonalAccessToken) {
             return response()->json([
                 'message' => 'Session active',
                 'token_type' => 'Cookie',
             ]);
         }
 
-        // Supprimer l'ancien token
-        $current->delete();
-
-        // Créer une nouvelle session avec les mêmes métadonnées
-        $sessionData = $this->sessionManager->createSession($user, $request, 'auth-token-refreshed');
+        $sessionData = $this->sessionManager->createSession($user, $request, 'auth-token-refreshed', $current->id);
         $token = $sessionData['plainTextToken'];
 
         return response()->json([
@@ -262,9 +233,6 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * Demander un email de déblocage
-     */
     public function requestUnlock(Request $request): JsonResponse
     {
         $request->validate([
@@ -288,9 +256,6 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * Débloquer un compte avec un token
-     */
     public function unlockAccount(Request $request): JsonResponse
     {
         $request->validate([
@@ -315,9 +280,6 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * Obtenir le statut de verrouillage (public)
-     */
     public function lockoutStatus(Request $request): JsonResponse
     {
         $request->validate([
