@@ -78,4 +78,5 @@
 ## Récupération des bons refusés
 - [x] Ajouter une récupération individuelle confirmée, sans paiement, sur toutes les sources.
 - [x] Vérifier le parcours simulé : annulation sans requête, refus serveur, retour à décaisser sans paiement ; huit tests PHP / 33 assertions sur base temporaire dédiée ; compilation OK, revue sans anomalie.
-- [ ] Déploiement en production : en attente de demande explicite.
+- [x] Déployer le 15/12/2026 : sauvegarde recovery_bons_20261215_133623.tgz vérifiée ; 512 fichiers interface et 2 fichiers serveur contrôlés SHA-256 ; règles Apache conservées, cache renouvelé. Publication Lovable confirmée, connexion ordinateur/téléphone et bouton en simulation sur la version production vérifiés ; action sans connexion HTTP 401.
+- [ ] Vérifier une récupération réelle avec un compte connecté : aucune session utilisateur disponible ; aucun bon réel modifié.
