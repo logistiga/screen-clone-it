@@ -13,6 +13,7 @@
         $couleurPrimaire = $logistigaRouge;
         $couleurAccent = $couleur ?? $logistigaRouge;
         $badgeBg = $badge_bg ?? $logistigaRougeClair;
+        $estDivers = strtolower(trim($note->type ?? '')) === 'divers';
     @endphp
     @include('pdf.partials.note-debut-styles')
 </head>
@@ -27,7 +28,7 @@
                 }
             @endphp
             @if(file_exists($logoPath))
-                <img src="{{ $logoPath }}" alt="Logistiga">
+                <img src="data:image/png;base64,{{ base64_encode(file_get_contents($logoPath)) }}" alt="LOGISTIGA">
             @else
                 <div style="font-size: 20px; font-weight: bold; color: {{ $couleurPrimaire }};">LOGISTIGA</div>
             @endif
@@ -81,6 +82,7 @@
     @endif
 
     <!-- Details de l'opération -->
+    @if(!$estDivers || $note->description || $note->observations || $note->conteneur_numero || $note->bl_numero || $note->numero_bl || $note->navire || $note->armateur || $note->transitaire)
     <table class="details-table">
         <thead>
             <tr><th colspan="2">Détails de l'opération</th></tr>
@@ -104,16 +106,16 @@
             @if($note->transitaire)
             <tr><td class="label">Transitaire</td><td class="value">{{ $note->transitaire->nom ?? '-' }}</td></tr>
             @endif
-            @if($note->date_debut || $note->date_debut_stockage)
+            @if(!$estDivers && ($note->date_debut || $note->date_debut_stockage))
             <tr><td class="label">Date de début</td><td class="value">{{ ($note->date_debut ?? $note->date_debut_stockage)?->format('d/m/Y') }}</td></tr>
             @endif
-            @if($note->date_fin || $note->date_fin_stockage)
+            @if(!$estDivers && ($note->date_fin || $note->date_fin_stockage))
             <tr><td class="label">Date de fin</td><td class="value">{{ ($note->date_fin ?? $note->date_fin_stockage)?->format('d/m/Y') }}</td></tr>
             @endif
-            @if($note->nombre_jours || $note->jours_stockage)
+            @if(!$estDivers && ($note->nombre_jours || $note->jours_stockage))
             <tr><td class="label">Nombre de jours</td><td class="value">{{ $note->nombre_jours ?? $note->jours_stockage }} jours</td></tr>
             @endif
-            @if($note->tarif_journalier)
+            @if(!$estDivers && $note->tarif_journalier)
             <tr><td class="label">Tarif journalier</td><td class="value">{{ number_format($note->tarif_journalier, 0, ',', ' ') }} FCFA</td></tr>
             @endif
             @if($note->description)
@@ -124,6 +126,7 @@
             @endif
         </tbody>
     </table>
+    @endif
 
     @include('pdf.partials.note-debut-lines')
 

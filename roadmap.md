@@ -1,9 +1,11 @@
 # Correction description des notes de débit
 
 ## Désignation dans le PDF des notes de débit
+- [x] Intégrer le logo LOGISTIGA directement dans le PDF ; fixer les marges A4, les retours à la ligne et éviter les coupures des totaux/signatures ; masquer dates et tarif journalier inutiles pour Divers.
+- [x] Déployer le 15/12/2026 après sauvegarde vérifiée : 512 fichiers interface et 7 fichiers serveur contrôlés par SHA-256 ; règles Apache conservées, cache renouvelé, badge absent, connexion ordinateur/téléphone contrôlée.
 - [x] Prévoir une colonne Désignation explicite pour tous les types, avec retour à la ligne et référence séparée pour Divers ; aucune donnée historique modifiée.
 - [x] Générer deux PDF (Divers et Détention) avec des lignes de démonstration : désignation complète, accents, référence et montant vérifiés ; une page chacun, inspection visuelle sans chevauchement ni texte coupé.
-- [ ] Vérifier le PDF de NDV-2026-0003 en production : attend le déploiement et une désignation ressaisie si elle a été effacée.
+- [x] Générer le PDF réel NDV-2026-0003 en production en lecture seule : désignation actuellement enregistrée « xxxxxxwwwww », référence 00 et logo intégrés ; une page A4 inspectée sans texte coupé. Téléchargement par un compte connecté réel non testé, faute de session.
 
 ## Paiement des documents déjà exonérés
 - [x] Confirmer la double déduction dans la fenêtre de paiement : document exonéré de 1 000 000 FCFA plafonné à 810 000 FCFA.

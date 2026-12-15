@@ -1,11 +1,12 @@
     <style>
+        @page { margin: 28px 30px; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'DejaVu Sans', Arial, sans-serif;
             font-size: 11px;
             line-height: 1.4;
             color: #333;
-            padding: 20px;
+            padding: 18px;
         }
 
         /* Header */
@@ -21,7 +22,7 @@
             width: 40%;
             vertical-align: middle;
         }
-        .header-left img { height: 60px; }
+        .header-left img { height: 65px; max-width: 200px; }
         .header-right {
             display: table-cell;
             width: 60%;
@@ -131,7 +132,12 @@
         .lignes-table td {
             padding: 5px 8px;
             border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+            word-wrap: break-word;
         }
+        .lignes-table thead { display: table-header-group; }
+        .lignes-table tr { page-break-inside: avoid; }
+        .totals-box, .signatures { page-break-inside: avoid; }
         .lignes-table .row-alt { background: #f9fafb; }
         .lignes-table .row-total {
             background: #fef2f2;
