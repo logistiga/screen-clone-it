@@ -1,14 +1,15 @@
 @if($note->lignes && $note->lignes->count() > 0)
-@php $divers = strtolower($note->type) === 'divers'; @endphp
+@php $divers = strtolower(trim($note->type ?? '')) === 'divers'; @endphp
 <table class="lignes-table">
     <thead>
         <tr>
             <th>#</th>
             @if($divers)
-                <th>Désignation</th>
-                <th>N° reçu / référence</th>
+                <th style="width: 55%; text-align: left;">Désignation</th>
+                <th style="width: 22%; text-align: left;">N° reçu / référence</th>
             @else
-                <th>Conteneur / Description</th>
+                <th>Conteneur</th>
+                <th style="text-align: left;">Désignation</th>
                 <th>BL</th>
                 <th>Date début</th>
                 <th>Date fin</th>
@@ -28,7 +29,8 @@
                 <td style="white-space: pre-wrap; word-wrap: break-word;">{{ $ligne->designation ?: ($ligne->observations ?: '-') }}</td>
                 <td>{{ $ligne->reference_justificatif ?: ($ligne->conteneur_numero ?: '-') }}</td>
             @else
-                <td>{{ $ligne->conteneur_numero ?? '-' }}@if($ligne->designation || $ligne->observations)<div style="white-space: pre-wrap; word-wrap: break-word;">{{ $ligne->designation ?: $ligne->observations }}</div>@endif</td>
+                <td>{{ $ligne->conteneur_numero ?? '-' }}</td>
+                <td style="white-space: pre-wrap; word-wrap: break-word;">{{ $ligne->designation ?: ($ligne->observations ?: '-') }}</td>
                 <td>{{ $ligne->bl_numero ?? '-' }}</td>
                 <td>{{ $ligne->date_debut ? $ligne->date_debut->format('d/m/Y') : '-' }}</td>
                 <td>{{ $ligne->date_fin ? $ligne->date_fin->format('d/m/Y') : '-' }}</td>
@@ -39,7 +41,7 @@
         </tr>
         @endforeach
         <tr class="row-total">
-            <td colspan="{{ $divers ? 3 : 7 }}">TOTAL</td>
+            <td colspan="{{ $divers ? 3 : 8 }}">TOTAL</td>
             <td class="text-right">{{ number_format($totalLignes, 0, ',', ' ') }} FCFA</td>
         </tr>
     </tbody>

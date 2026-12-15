@@ -1,5 +1,10 @@
 # Correction description des notes de débit
 
+## Désignation dans le PDF des notes de débit
+- [x] Prévoir une colonne Désignation explicite pour tous les types, avec retour à la ligne et référence séparée pour Divers ; aucune donnée historique modifiée.
+- [x] Générer deux PDF (Divers et Détention) avec des lignes de démonstration : désignation complète, accents, référence et montant vérifiés ; une page chacun, inspection visuelle sans chevauchement ni texte coupé.
+- [ ] Vérifier le PDF de NDV-2026-0003 en production : attend le déploiement et une désignation ressaisie si elle a été effacée.
+
 ## Paiement des documents déjà exonérés
 - [x] Confirmer la double déduction dans la fenêtre de paiement : document exonéré de 1 000 000 FCFA plafonné à 810 000 FCFA.
 - [x] Déduire uniquement les nouvelles exonérations, ne pas redemander de motif ni réappliquer les exonérations existantes ; conserver les contrôles serveur et les anciennes données.
