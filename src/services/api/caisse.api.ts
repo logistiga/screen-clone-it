@@ -77,3 +77,9 @@ export async function fetchCategoriesDepenses<T = unknown>(
   const response = await api.get('/categories-depenses', { params });
   return response.data as T;
 }
+
+// Recuperation is local: it never creates a cash/bank movement.
+export async function recupererBon(source: CaisseSourceKey, primeId: string): Promise<{ message: string }> {
+  const response = await api.post(`/caisse-en-attente/${source}/${encodeURIComponent(primeId)}/recuperer`);
+  return response.data;
+}

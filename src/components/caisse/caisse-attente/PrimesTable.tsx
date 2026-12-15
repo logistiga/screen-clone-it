@@ -1,70 +1,54 @@
+import { RecupererBonButton } from "./RecupererBonButton";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import {
-  CheckCircle2, Wallet, Clock, Coins, Hash,
-  AlertTriangle, RefreshCw, Receipt, Ban, XCircle, Truck, FileText,
-} from "lucide-react";
+import { CheckCircle2, Wallet, Clock, Coins, Hash, AlertTriangle, RefreshCw, Receipt, Ban, XCircle, Truck, FileText } from "lucide-react";
 import { formatMontant } from "@/data/mockData";
 import { fetchCaisseAttenteList, type CaisseSourceKey } from "@/services/api";
 import { TablePagination } from "@/components/TablePagination";
 import { DocumentFilters, DocumentLoadingState } from "@/components/shared/documents";
-import { PrimeEnAttente, statutFilterOptions, itemVariants } from "./types";
-
+import { PrimeEnAttente, AttenteListResponse, statutFilterOptions, itemVariants } from "./types";
 interface PrimesTableProps {
   source: 'OPS' | 'CNV' | 'HORSLBV' | 'PRIME_REP' | 'PRIME_TRANS';
   onDecaisser: (prime: PrimeEnAttente) => void;
   onRefuser: (prime: PrimeEnAttente) => void;
 }
-
 export function PrimesTable({ source, onDecaisser, onRefuser }: PrimesTableProps) {
-  const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [statut, setStatut] = useState("a_decaisser");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-
-  const queryKeyMap: Record<string, any[]> = {
+  const queryKeyMap: Record<string, (string | number)[]> = {
     OPS: ['caisse-en-attente', 'OPS', page, pageSize, search, statut],
     CNV: ['caisse-cnv', page, pageSize, search, statut],
     HORSLBV: ['caisse-horslbv', page, pageSize, search, statut],
     PRIME_REP: ['caisse-primes-rep', page, pageSize, search, statut],
     PRIME_TRANS: ['caisse-primes-trans', page, pageSize, search, statut],
   };
-  const queryKey = queryKeyMap[source];
-
-  const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey,
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: queryKeyMap[source],
     queryFn: () => {
       const params: Record<string, string | number> = {
         page, per_page: pageSize, statut,
       };
       if (source === 'OPS') params.source = 'OPS';
       if (search) params.search = search;
-      return fetchCaisseAttenteList<any>(source as CaisseSourceKey, params);
+      return fetchCaisseAttenteList<AttenteListResponse<PrimeEnAttente>>(source as CaisseSourceKey, params);
     },
   });
-
-  const handleSync = async () => {
-    await refetch();
-  };
-
+  const handleSync = () => refetch();
   const items: PrimeEnAttente[] = data?.data || [];
   const totalPages = data?.meta?.last_page || 1;
   const totalCount = data?.meta?.total || 0;
   const error = data?.error || data?.message;
   const hasFilters = !!search || statut !== 'a_decaisser';
-
   if (isLoading) {
     return <DocumentLoadingState message={`Chargement des primes ${source}...`} />;
   }
-
   return (
     <div className="space-y-4">
       {error && (
@@ -82,8 +66,6 @@ export function PrimesTable({ source, onDecaisser, onRefuser }: PrimesTableProps
           </CardContent>
         </Card>
       )}
-
-      {/* Filtres */}
       <DocumentFilters
         searchTerm={search}
         onSearchChange={(value) => { setSearch(value); setPage(1); }}
@@ -102,8 +84,6 @@ export function PrimesTable({ source, onDecaisser, onRefuser }: PrimesTableProps
         onStatutChange={(v) => { setStatut(v); setPage(1); }}
         statutOptions={statutFilterOptions}
       />
-
-      {/* Table */}
       <Card className="border-border/50 overflow-hidden">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -283,10 +263,7 @@ export function PrimesTable({ source, onDecaisser, onRefuser }: PrimesTableProps
                             #{prime.mouvement_id}
                           </span>
                         ) : prime.refusee ? (
-                          <span className="text-sm text-destructive flex items-center justify-end gap-1">
-                            <Ban className="h-4 w-4" />
-                            Ignorée
-                          </span>
+                          <RecupererBonButton source={source} id={String(prime.id)} numero={prime.numero_paiement} />
                         ) : (
                           <div className="flex items-center justify-end gap-1">
                             <Button size="sm" className="gap-1" onClick={() => onDecaisser(prime)}>
@@ -308,7 +285,6 @@ export function PrimesTable({ source, onDecaisser, onRefuser }: PrimesTableProps
           </div>
         </CardContent>
       </Card>
-
       {totalPages > 1 && (
         <TablePagination
           currentPage={page}

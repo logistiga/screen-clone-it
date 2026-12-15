@@ -171,6 +171,8 @@ Route::prefix('primes-camion')->middleware('audit')->group(function () {
 // CAISSE EN ATTENTE - OPS (primes OPS validées)
 // ============================================
 Route::prefix('caisse-en-attente')->middleware('audit')->group(function () {
+    Route::post('/{source}/{primeId}/recuperer', [\App\Http\Controllers\Api\CaisseRecuperationController::class, 'store'])
+        ->middleware('permission:caisse.creer');
     Route::get('/stats', [CaisseEnAttenteController::class, 'stats'])
         ->middleware('permission:caisse.voir');
     Route::get('/', [CaisseEnAttenteController::class, 'index'])

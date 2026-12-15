@@ -74,3 +74,8 @@
 - [x] Tester deux connexions, refus des anciennes sessions cookie/jeton, rafraîchissement et rollback : 9 tests PHP (35 assertions), 3 tests frontend ; retour à la connexion vérifié en navigateur simulé, compilation contrôlée.
 - [x] Publier et déployer le 15/12/2026 : 512 fichiers frontend et 6 fichiers serveur identiques par SHA-256, sauvegarde contrôlée, règles Apache inchangées, cache renouvelé ; connexion réelle ordinateur/téléphone HTTP 200 sans badge ni erreur JavaScript.
 - [ ] Vérifier deux connexions utilisateur réelles en production : aucune session utilisateur disponible ; scénarios testés sur une base isolée et interface simulée.
+
+## Récupération des bons refusés
+- [x] Ajouter une récupération individuelle confirmée, sans paiement, sur toutes les sources.
+- [x] Vérifier le parcours simulé : annulation sans requête, refus serveur, retour à décaisser sans paiement ; huit tests PHP / 33 assertions sur base temporaire dédiée ; compilation OK, revue sans anomalie.
+- [ ] Déploiement en production : en attente de demande explicite.

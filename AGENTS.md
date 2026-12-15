@@ -26,3 +26,6 @@
 
 - User logins and bearer refreshes serialize on a locked User row; browser cookie sessions carry their personal-token ID and protected routes verify it after Sanctum authentication, so replacing a login also invalidates old cookie sessions without affecting MCP keys.
 - Auth session timers, permission checks and forced-session notifications live in separate bounded hooks; the provider composes them so security changes stay reviewable.
+
+- Refused pending-cash items are recovered through one permission-protected local endpoint, under a refusal-row transaction; recovery audits the removal and never writes source data or treasury movements.
+- Pending garage purchase and mechanic-prime tables live in separate modules to keep recovery actions and screens bounded.

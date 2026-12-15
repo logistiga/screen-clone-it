@@ -57,3 +57,18 @@ export const itemVariants = {
   hidden: { opacity: 0, y: 10 },
   visible: { opacity: 1, y: 0 },
 };
+
+export interface GarageItem extends PrimeEnAttente {
+  type_key?: string;
+  numero?: string;
+  fournisseur_nom?: string;
+  designation?: string;
+  date?: string;
+  intervention_numero?: string;
+}
+export interface AttenteListResponse<T> {
+  data: T[];
+  meta?: { last_page: number; total: number };
+  error?: string;
+  message?: string;
+}
