@@ -24,7 +24,7 @@
 - [x] Identifier les clés d’actualisation incohérentes entre les écrans de caisse et les opérations de paiement.
 - [x] Rafraîchir les soldes après les opérations financières réussies et charger toutes les pages des totaux mensuels, sans modifier les anciennes données.
 - [x] Tests de régression et parcours simulé entrée/sortie vérifiés ; aucune erreur JavaScript, compilation OK.
-- [ ] Vérification des opérations réelles : session de production indisponible ; aucun paiement réel effectué et correction non déployée.
+- [ ] Vérification des opérations réelles : session de production indisponible ; aucun paiement réel effectué ; frontend déployé le 15/12/2026.
 
 ## Date d’arrivée des conteneurs
 - [x] Ajouter une colonne affichant la date et l’heure de première présence dans l’application, depuis `created_at`, sans modifier les données.
@@ -65,4 +65,5 @@
 - [x] Vérifier les connexions par cookie et par jeton, indépendantes du MCP.
 - [x] Remplacer les sessions précédentes sous verrou utilisateur et tracer les fermetures.
 - [x] Tester deux connexions, refus des anciennes sessions cookie/jeton, rafraîchissement et rollback : 9 tests PHP (35 assertions), 3 tests frontend ; retour à la connexion vérifié en navigateur simulé, compilation contrôlée.
-- [ ] Publier et déployer l’ensemble des changements prêts, après sauvegarde et contrôle des fichiers.
+- [x] Publier et déployer le 15/12/2026 : 512 fichiers frontend et 6 fichiers serveur identiques par SHA-256, sauvegarde contrôlée, règles Apache inchangées, cache renouvelé ; connexion réelle ordinateur/téléphone HTTP 200 sans badge ni erreur JavaScript.
+- [ ] Vérifier deux connexions utilisateur réelles en production : aucune session utilisateur disponible ; scénarios testés sur une base isolée et interface simulée.

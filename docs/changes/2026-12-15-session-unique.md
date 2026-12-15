@@ -22,10 +22,10 @@ Une nouvelle connexion remplace les précédentes du même utilisateur, pour tou
 Aucun fichier supprimé, aucune migration ni nouvelle dépendance applicative.
 
 ## Vérifications
-Neuf tests PHP / 35 assertions ; trois tests frontend ; simulation navigateur du rejet et du retour à la connexion sans erreur JavaScript ; typecheck réussi. La revue indépendante a identifié la perte de session cookie lors de la révocation des autres sessions : corrigée et testée.
+Neuf tests PHP / 35 assertions ; trois tests frontend ; simulation navigateur du rejet et du retour à la connexion sans erreur JavaScript ; typecheck réussi. La Banque a aussi été vérifiée en simulation : dates du jour, totaux sur 25 opérations et réinitialisation. La revue indépendante a identifié la perte de session cookie lors de la révocation des autres sessions : corrigée et testée.
 
 ## Production
-Publication et transfert en cours après sauvegarde. L’ensemble du frontend inclut les corrections Banque déjà validées : totaux serveur, pagination et journée par défaut. La procédure conserve les règles Apache, exclut les injections promotionnelles et renouvelle la révision de l’index dans le cache.
+Publication Lovable confirmée et serveur LogistiGA mis à jour le 15/12/2026. Sauvegarde `/home/logiwkuh/backups/session_unique_20261215_112319.tgz` contrôlée. 512 fichiers frontend et six fichiers PHP vérifiés par SHA-256 après installation ; règles Apache inchangées, révision du cache renouvelée. Les pages de connexion ordinateur/téléphone répondent 200, sans badge ni erreur JavaScript. La route utilisateur applique le contrôle de session après Sanctum, vérifié via la liste des routes serveur. L’ensemble du frontend inclut les corrections Banque déjà validées : totaux serveur, pagination et journée par défaut. Le nouveau fichier principal `index-CQGtyA9W.js` est confirmé sur les deux publications. La copie isolée utilisée pour les tests a été supprimée après les contrôles.
 
 ## Limites
 Pas de test avec deux comptes/navigateurs réellement connectés à la production : les tests de session utilisent une copie isolée et aucune session métier n’a été utilisée ou modifiée pour vérifier.
