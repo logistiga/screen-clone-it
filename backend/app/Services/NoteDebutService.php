@@ -153,17 +153,7 @@ class NoteDebutService
                 // Modifier une ligne existante
                 $ligne = LigneNoteDebut::find($ligneData['id']);
                 if ($ligne && $ligne->note_debut_id == $note->id) {
-                    $ligne->update([
-                        'ordre_id' => $ligneData['ordre_id'] ?? null,
-                        'conteneur_numero' => $ligneData['conteneur_numero'] ?? null,
-                        'bl_numero' => $ligneData['bl_numero'] ?? null,
-                        'date_debut' => $ligneData['date_debut'] ?? null,
-                        'date_fin' => $ligneData['date_fin'] ?? null,
-                        'tarif_journalier' => $ligneData['tarif_journalier'] ?? 0,
-                        'observations' => $ligneData['observations'] ?? null,
-                'designation' => $ligneData['designation'] ?? null,
-                'reference_justificatif' => $ligneData['reference_justificatif'] ?? null,
-                    ]);
+                    $ligne->update($this->attributsLigneModifiee($ligneData));
                     $ligne->calculerTotaux();
                     $lignesAGarder[] = $ligne->id;
                 }
@@ -191,6 +181,28 @@ class NoteDebutService
         if (!empty($lignesASupprimer)) {
             LigneNoteDebut::whereIn('id', $lignesASupprimer)->delete();
         }
+    }
+
+    /**
+     * Les champs texte absents de la requête gardent leur valeur enregistrée :
+     * un écran qui ne les affiche pas ne doit pas effacer désignation ou reçu.
+     */
+    protected function attributsLigneModifiee(array $ligneData): array
+    {
+        $attributs = [
+            'ordre_id' => $ligneData['ordre_id'] ?? null,
+            'conteneur_numero' => $ligneData['conteneur_numero'] ?? null,
+            'bl_numero' => $ligneData['bl_numero'] ?? null,
+            'date_debut' => $ligneData['date_debut'] ?? null,
+            'date_fin' => $ligneData['date_fin'] ?? null,
+            'tarif_journalier' => $ligneData['tarif_journalier'] ?? 0,
+        ];
+        foreach (['observations', 'designation', 'reference_justificatif'] as $champ) {
+            if (array_key_exists($champ, $ligneData)) {
+                $attributs[$champ] = $ligneData[$champ];
+            }
+        }
+        return $attributs;
     }
 
     /**

@@ -82,7 +82,7 @@ export function NoteDebutContent({ note, typeInfo, clientName, montantTotal, mon
                     <p className="font-medium">{formatDate(note.date_fin || note.date_fin_stockage)}</p>
                   </div>
                 )}
-                {(note.nombre_jours || note.jours_stockage) && (
+                {Number(note.nombre_jours || note.jours_stockage || 0) > 0 && (
                   <div className="space-y-1">
                     <p className="text-sm text-muted-foreground flex items-center gap-1">
                       <Clock className="h-4 w-4" /> Nombre de jours
@@ -90,7 +90,7 @@ export function NoteDebutContent({ note, typeInfo, clientName, montantTotal, mon
                     <p className="font-bold text-xl">{note.nombre_jours || note.jours_stockage}</p>
                   </div>
                 )}
-                {note.tarif_journalier && (
+                {Number(note.tarif_journalier || 0) > 0 && (
                   <div className="space-y-1">
                     <p className="text-sm text-muted-foreground">Tarif journalier</p>
                     <p className="font-medium">{formatCurrency(note.tarif_journalier)} FCFA</p>

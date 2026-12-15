@@ -17,6 +17,8 @@ import {
 import { toast } from "sonner";
 import { useNoteDebut, useUpdateNoteDebut } from "@/hooks/use-notes-debut";
 import { useClients, useOrdres } from "@/hooks/use-commercial";
+import { ModifierNoteDivers } from "@/components/notes/divers/ModifierNoteDivers";
+import { isNoteDivers } from "@/components/notes/divers/divers-lines";
 
 const typeConfig: Record<string, { label: string; icon: typeof Anchor }> = {
   ouverture_port: { label: "Ouverture de port", icon: Anchor },
@@ -262,6 +264,8 @@ export default function ModifierNoteDebut() {
       </MainLayout>
     );
   }
+
+  if (isNoteDivers(note.type)) return <ModifierNoteDivers key={note.id} note={note} />;
 
   const typeInfo = typeConfig[type] || typeConfig[note.type] || { label: "Note", icon: Anchor };
 
