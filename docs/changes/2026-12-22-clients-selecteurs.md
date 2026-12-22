@@ -25,7 +25,7 @@ Créés : `src/services/api/client-options.ts`, son test et ce rapport.
 Modifiés : `use-all-clients`, `useDocumentPageData`, les pages OT/factures/notes et Reporting, les deux fenêtres de paiement global, les formulaires commun et Divers des notes, `roadmap.md`.
 Supprimés : aucun.
 Réorganisation : chargement HTTP dans le service API, composition dans le hook existant.
-Infrastructure : aucune.
+Infrastructure : livraison de l’interface sur le serveur de production ; aucune modification du serveur applicatif ni de la base de données.
 
 ## Vérifications
 - Deux tests Bun réussis : collecte des trois pages clients et régression pagination caisse.
@@ -34,4 +34,14 @@ Infrastructure : aucune.
 - Les autres écrans ont été contrôlés par lecture, pas par des parcours navigateur distincts.
 
 ## Limites et risques
-Pas de déploiement en production ni de modification de données. Pas d’enregistrement d’un OT réel testé. Toutes les pages sont chargées avant utilisation ; une liste volumineuse nécessite davantage de lectures, partagées par le cache commun. Les permissions, paramètres et documents historiques restent inchangés.
+Pas de modification de données ni d’enregistrement d’un OT réel testé : aucune session utilisateur réelle disponible. Toutes les pages sont chargées avant utilisation ; une liste volumineuse nécessite davantage de lectures, partagées par le cache commun. Les permissions, paramètres et documents historiques restent inchangés.
+
+## Déploiement du 22/12/2026
+- Production : `https://facturation.logistiga.pro`, fichier principal `index-CztfPKhw.js`.
+- Sauvegarde : `/home/logiwkuh/backups/clients_20261222_115624.tgz`, validée avant installation.
+- 513 fichiers contrôlés par SHA-256 après installation ; `.htaccess` conservé à l’identique, anciens fichiers hachés conservés pour les sessions ouvertes.
+- HTML sans badge promotionnel ; révision du précache renouvelée et dépendance Workbox incluse. HTML et `sw.js` reçus dans le navigateur identiques aux fichiers livrés.
+- Deux tests API relancés avec succès, compilation de production et contrôle de types réussis.
+- Version réellement servie : recherche SOMIVAB et sélection du client 501 après deux pages simulées réussies, aucune écriture ni erreur JavaScript.
+- Connexion réelle disponible en HTTP 200 sur ordinateur (1280 px) et téléphone (390 px), sans erreur JavaScript.
+- Les réponses métier du parcours OT sont simulées ; aucun compte réel utilisé, aucun OT enregistré. Les autres formulaires n’ont pas été exercés séparément.
