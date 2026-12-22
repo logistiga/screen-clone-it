@@ -80,3 +80,7 @@
 - [x] Vérifier le parcours simulé : annulation sans requête, refus serveur, retour à décaisser sans paiement ; huit tests PHP / 33 assertions sur base temporaire dédiée ; compilation OK, revue sans anomalie.
 - [x] Déployer le 15/12/2026 : sauvegarde recovery_bons_20261215_133623.tgz vérifiée ; 512 fichiers interface et 2 fichiers serveur contrôlés SHA-256 ; règles Apache conservées, cache renouvelé. Publication Lovable confirmée, connexion ordinateur/téléphone et bouton en simulation sur la version production vérifiés ; action sans connexion HTTP 401.
 - [ ] Vérifier une récupération réelle avec un compte connecté : aucune session utilisateur disponible ; aucun bon réel modifié.
+
+## Liste complète des clients dans les formulaires
+- [x] Charger toutes les pages dans les sélecteurs OT et les formulaires partageant le même défaut, sans modifier les données.
+- [x] Tester la recherche et la sélection d’un client situé après la première page : deux tests API réussis, parcours OT avec 501 clients sur deux pages réussi en simulation, aucune écriture.

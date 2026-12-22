@@ -1,3 +1,4 @@
+import { useAllClients } from "@/hooks/use-all-clients";
 import { useParams, useNavigate } from "react-router-dom";
 import { useState, useEffect, useMemo } from "react";
 import { ArrowLeft, Save, Anchor, Container, Wrench, PackageOpen, Receipt, Loader2, Plus, Trash2 } from "lucide-react";
@@ -16,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { useNoteDebut, useUpdateNoteDebut } from "@/hooks/use-notes-debut";
-import { useClients, useOrdres } from "@/hooks/use-commercial";
+import { useOrdres } from "@/hooks/use-commercial";
 import { ModifierNoteDivers } from "@/components/notes/divers/ModifierNoteDivers";
 import { isNoteDivers } from "@/components/notes/divers/divers-lines";
 
@@ -59,8 +60,8 @@ export default function ModifierNoteDebut() {
   const navigate = useNavigate();
 
   const { data: note, isLoading, error } = useNoteDebut(id);
-  const { data: clientsResponse } = useClients({ per_page: 1000 });
-  const clients = clientsResponse?.data || [];
+  const { data: clientsResponse } = useAllClients();
+  const clients = clientsResponse || [];
   const updateMutation = useUpdateNoteDebut();
 
   const [clientId, setClientId] = useState("");

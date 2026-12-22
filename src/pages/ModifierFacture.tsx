@@ -1,3 +1,4 @@
+import { useAllClients } from "@/hooks/use-all-clients";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { DEVISE_AUCUNE, deviseFromDocument, deviseToPayload, type DeviseData } from "@/lib/devise-conversion";
 import { DeviseConversionSelector } from "@/components/shared/devise";
@@ -21,7 +22,6 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { 
   useFactureById, 
   useUpdateFacture, 
-  useClients, 
   useArmateurs, 
   useTransitaires, 
   useRepresentants 
@@ -51,7 +51,7 @@ export default function ModifierFacturePage() {
 
   // Fetch data
   const { data: factureData, isLoading: loadingFacture } = useFactureById(id || '');
-  const { data: clientsData, isLoading: loadingClients } = useClients({ per_page: 500 });
+  const { data: clientsData, isLoading: loadingClients } = useAllClients();
   const { data: armateursData, isLoading: loadingArmateurs } = useArmateurs();
   const { data: transitairesData, isLoading: loadingTransitaires } = useTransitaires();
   const { data: representantsData, isLoading: loadingRepresentants } = useRepresentants({ per_page: 500 });
@@ -67,7 +67,7 @@ export default function ModifierFacturePage() {
     toApiPayload 
   } = useDocumentTaxes();
 
-  const clients = clientsData?.data || [];
+  const clients = clientsData || [];
   const armateurs = armateursData || [];
   const transitaires = transitairesData || [];
   const representants = representantsData || [];

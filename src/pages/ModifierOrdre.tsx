@@ -1,3 +1,4 @@
+import { useAllClients } from "@/hooks/use-all-clients";
 import { useEffect, useMemo, useState } from "react";
 import { deviseFromDocument } from "@/lib/devise-conversion";
 import { DeviseConversionSelector } from "@/components/shared/devise";
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
-  useOrdreById, useUpdateOrdre, useClients, useArmateurs, useTransitaires, useRepresentants,
+  useOrdreById, useUpdateOrdre, useArmateurs, useTransitaires, useRepresentants,
 } from "@/hooks/use-commercial";
 import { RecapitulatifCard } from "@/components/devis/shared";
 import {
@@ -43,7 +44,7 @@ export default function ModifierOrdrePage() {
 
   // Data fetching
   const { data: ordreData, isLoading: loadingOrdre } = useOrdreById(id || "");
-  const { data: clientsData, isLoading: loadingClients } = useClients({ per_page: 500 });
+  const { data: clientsData, isLoading: loadingClients } = useAllClients();
   const { data: armateursData, isLoading: loadingArmateurs } = useArmateurs();
   const { data: transitairesData, isLoading: loadingTransitaires } = useTransitaires();
   const { data: representantsData, isLoading: loadingRepresentants } = useRepresentants({ per_page: 500 });

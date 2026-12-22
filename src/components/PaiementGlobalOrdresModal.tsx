@@ -1,3 +1,4 @@
+import { useAllClients } from "@/hooks/use-all-clients";
 import { useState, useEffect, useMemo } from "react";
 import { roundMoney } from "@/lib/utils";
 import {
@@ -22,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Wallet, Banknote, CreditCard, Building2, ClipboardList } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useClients, useBanques, useOrdres } from "@/hooks/use-commercial";
+import { useBanques, useOrdres } from "@/hooks/use-commercial";
 import { paiementsApi } from "@/lib/api/commercial";
 import { formatMontant } from "@/data/mockData";
 
@@ -47,11 +48,11 @@ export function PaiementGlobalOrdresModal({
   onSuccess,
 }: PaiementGlobalOrdresModalProps) {
   const { toast } = useToast();
-  const { data: clientsData } = useClients();
+  const { data: clientsData } = useAllClients();
   const { data: banquesData } = useBanques();
   const { data: ordresData, refetch: refetchOrdres } = useOrdres({ per_page: 500 });
   
-  const clients = clientsData?.data || [];
+  const clients = clientsData || [];
   const banques = banquesData || [];
   const ordres = ordresData?.data || [];
   

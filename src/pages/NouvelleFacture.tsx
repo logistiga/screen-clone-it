@@ -1,3 +1,4 @@
+import { useAllClients } from "@/hooks/use-all-clients";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { DEVISE_AUCUNE, deviseFromDocument, deviseToPayload, type DeviseData } from "@/lib/devise-conversion";
 import { DeviseConversionSelector } from "@/components/shared/devise";
@@ -27,7 +28,7 @@ import {
 } from "@/components/factures/forms";
 import { RecapitulatifCard, AutoSaveIndicator } from "@/components/devis/shared";
 import { FactureStepper } from "@/components/factures/shared";
-import { useClients, useArmateurs, useTransitaires, useRepresentants, useCreateFacture } from "@/hooks/use-commercial";
+import { useArmateurs, useTransitaires, useRepresentants, useCreateFacture } from "@/hooks/use-commercial";
 import { useAutoSave } from "@/hooks/use-auto-save";
 import { extractApiErrorInfo } from "@/lib/api-error";
 import RemiseInput, { RemiseData } from "@/components/shared/RemiseInput";
@@ -58,7 +59,7 @@ interface DraftData {
 export default function NouvelleFacturePage() {
   const navigate = useNavigate();
   
-  const { data: clientsData } = useClients({ per_page: 500 });
+  const { data: clientsData } = useAllClients();
   const { data: armateursData } = useArmateurs();
   const { data: transitairesData } = useTransitaires();
   const { data: representantsData } = useRepresentants({ per_page: 500 });
@@ -74,7 +75,7 @@ export default function NouvelleFacturePage() {
     toApiPayload 
   } = useDocumentTaxes();
   
-  const clients = clientsData?.data || [];
+  const clients = clientsData || [];
   const armateurs = armateursData || [];
   const transitaires = transitairesData || [];
   const representants = representantsData || [];

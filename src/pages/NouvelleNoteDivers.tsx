@@ -1,3 +1,4 @@
+import { useAllClients } from "@/hooks/use-all-clients";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Plus, Trash2, Save, Loader2, Receipt } from "lucide-react";
@@ -10,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { useClients } from "@/hooks/use-commercial";
+
 import { useCreateNoteDebut } from "@/hooks/use-notes-debut";
 
 interface LigneDivers {
@@ -36,8 +37,8 @@ export default function NouvelleNoteDivers() {
   const [description, setDescription] = useState("");
   const [lignes, setLignes] = useState<LigneDivers[]>([nouvelleLigne()]);
 
-  const { data: clientsResponse, isLoading: isLoadingClients } = useClients({ per_page: 1000 });
-  const clients: ClientOption[] = clientsResponse?.data || [];
+  const { data: clientsResponse, isLoading: isLoadingClients } = useAllClients();
+  const clients: ClientOption[] = clientsResponse || [];
   const createNote = useCreateNoteDebut();
 
   const updateLigne = (id: string, field: keyof LigneDivers, value: string | number) =>

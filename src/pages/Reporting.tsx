@@ -13,8 +13,7 @@ import {
   Receipt, Wallet, CreditCard, Calendar, BarChart3, AlertTriangle, RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useQuery } from "@tanstack/react-query";
-import { clientsApi } from "@/lib/api/commercial";
+import { useAllClients } from "@/hooks/use-all-clients";
 import { ExportDataModal } from "@/components/reporting/ExportDataModal";
 import {
   useTableauDeBord, useChiffreAffaires, useCreances, useRentabilite,
@@ -56,14 +55,7 @@ export default function ReportingPage() {
   const { data: comparatif, isLoading: loadingComparatif } = useComparatif(anneeSelectionnee - 1, anneeSelectionnee);
   const { data: tresorerie, isLoading: loadingTresorerie } = useTresorerie(dateDebutTresorerie, dateFinTresorerie);
 
-  const { data: clientsData } = useQuery({
-    queryKey: ['clients-list'],
-    queryFn: async () => {
-      const r = await clientsApi.getAll({ per_page: 1000 });
-      return (r as any)?.data || [];
-    },
-    staleTime: 10 * 60 * 1000,
-  });
+  const { data: clientsData } = useAllClients();
   const clients = clientsData?.map((c: any) => ({ id: String(c.id), nom: c.nom })) || [];
 
   const evolutionMensuelle = useMemo(() => {

@@ -1,3 +1,4 @@
+import { useAllClients } from "@/hooks/use-all-clients";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Plus, Trash2, Save, Loader2 } from "lucide-react";
@@ -10,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import type { NoteDebut } from "@/lib/api/notes-debut";
-import { useClients } from "@/hooks/use-commercial";
+
 import { useUpdateNoteDebut } from "@/hooks/use-notes-debut";
 import {
   type LigneDiversForm, lignesDiversDepuisNote, lignesDiversValides, nouvelleLigneDivers, payloadLignesDivers,
@@ -24,8 +25,8 @@ const formatMontant = (value: number) =>
 export function ModifierNoteDivers({ note }: { note: NoteDebut }) {
   const navigate = useNavigate();
   const updateMutation = useUpdateNoteDebut();
-  const { data: clientsResponse } = useClients({ per_page: 1000 });
-  const clients: ClientOption[] = clientsResponse?.data || [];
+  const { data: clientsResponse } = useAllClients();
+  const clients: ClientOption[] = clientsResponse || [];
   const [clientId, setClientId] = useState(String(note.client_id || ""));
   const [description, setDescription] = useState(note.description || note.notes || "");
   const [lignes, setLignes] = useState<LigneDiversForm[]>(() => lignesDiversDepuisNote(note));

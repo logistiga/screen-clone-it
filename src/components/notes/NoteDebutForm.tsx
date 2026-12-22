@@ -1,3 +1,4 @@
+import { useAllClients } from "@/hooks/use-all-clients";
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Plus, Trash2, Save, Loader2 } from "lucide-react";
@@ -15,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { useClients, useOrdres } from "@/hooks/use-commercial";
+import { useOrdres } from "@/hooks/use-commercial";
 import { useCreateNoteDebut } from "@/hooks/use-notes-debut";
 
 interface NoteDebutFormProps {
@@ -51,8 +52,8 @@ export function NoteDebutForm({ noteType, title, subtitle }: NoteDebutFormProps)
   ]);
 
   // Fetch clients from backend
-  const { data: clientsResponse, isLoading: isLoadingClients } = useClients({ per_page: 1000 });
-  const clients = clientsResponse?.data || [];
+  const { data: clientsResponse, isLoading: isLoadingClients } = useAllClients();
+  const clients = clientsResponse || [];
 
   // Fetch ordres for selected client
   const { data: ordresResponse, isLoading: isLoadingOrdres } = useOrdres(

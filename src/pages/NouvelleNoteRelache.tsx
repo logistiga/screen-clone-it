@@ -1,3 +1,4 @@
+import { useAllClients } from "@/hooks/use-all-clients";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Plus, Trash2, Save, Loader2, PackageOpen } from "lucide-react";
@@ -16,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { useClients } from "@/hooks/use-commercial";
+
 import { useCreateNoteDebut } from "@/hooks/use-notes-debut";
 
 interface LigneRelache {
@@ -40,8 +41,8 @@ export default function NouvelleNoteRelache() {
   ]);
 
   // Fetch clients from backend
-  const { data: clientsResponse, isLoading: isLoadingClients } = useClients({ per_page: 1000 });
-  const clients = clientsResponse?.data || [];
+  const { data: clientsResponse, isLoading: isLoadingClients } = useAllClients();
+  const clients = clientsResponse || [];
 
   const createNote = useCreateNoteDebut();
 

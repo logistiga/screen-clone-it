@@ -1,3 +1,4 @@
+import { useAllClients } from "@/hooks/use-all-clients";
 import { useEffect, useRef, useState } from "react";
 import { DEVISE_AUCUNE, type DeviseData } from "@/lib/devise-conversion";
 import { DeviseConversionSelector } from "@/components/shared/devise";
@@ -21,7 +22,7 @@ import {
 } from "@/components/ordres/forms";
 import { RecapitulatifCard, AutoSaveIndicator } from "@/components/devis/shared";
 import { OrdreStepper, useOrdreForm, buildOrdreStepsValidation } from "@/components/ordres/shared";
-import { useClients, useArmateurs, useTransitaires, useRepresentants, useCreateOrdre } from "@/hooks/use-commercial";
+import { useArmateurs, useTransitaires, useRepresentants, useCreateOrdre } from "@/hooks/use-commercial";
 import { useAutoSave } from "@/hooks/use-auto-save";
 import RemiseInput, { RemiseData } from "@/components/shared/RemiseInput";
 import { ClientCombobox } from "@/components/shared/ClientCombobox";
@@ -57,7 +58,7 @@ export default function NouvelOrdrePage() {
   const prefillAppliedRef = useRef(false);
 
   // API hooks
-  const { data: clientsData, isLoading: clientsLoading } = useClients({ per_page: 1000 });
+  const { data: clientsData, isLoading: clientsLoading } = useAllClients();
   const { data: armateursData } = useArmateurs();
   const { data: transitairesData } = useTransitaires();
   const { data: representantsData } = useRepresentants();
