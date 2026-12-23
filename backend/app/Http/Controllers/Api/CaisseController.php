@@ -64,7 +64,9 @@ class CaisseController extends Controller
         if ($search) {
             $mouvements->where(function ($q) use ($search) {
                 $q->where('description', 'like', "%{$search}%")
-                  ->orWhere('categorie', 'like', "%{$search}%");
+                  ->orWhere('categorie', 'like', "%{$search}%")
+                  ->orWhere('reference', 'like', "%{$search}%")
+                  ->orWhere('beneficiaire', 'like', "%{$search}%");
             });
         }
 

@@ -86,3 +86,8 @@
 - [x] Tester la recherche et la sélection d’un client situé après la première page : deux tests API réussis, parcours OT avec 501 clients sur deux pages réussi en simulation, aucune écriture.
 - [x] Déployer le 22/12/2026 sur facturation.logistiga.pro : sauvegarde clients_20261222_115624.tgz validée, 513 fichiers contrôlés SHA-256, règles Apache conservées, HTML et cache public identiques aux fichiers livrés ; recherche et sélection simulées sur la version production, connexion ordinateur/téléphone vérifiée sans erreur JavaScript.
 - [ ] Vérifier la modification d’un OT avec un compte connecté réel : session utilisateur indisponible ; aucun document réel modifié pendant les contrôles.
+
+## Recherche et identification des achats Garage en caisse
+- [x] Rechercher les références et bénéficiaires, et conserver les filtres de caisse.
+- [x] Ajouter le numéro de bon aux prochaines descriptions Garage (paiement complet et avance), sans modifier les anciennes écritures.
+- [x] Huit tests PHP réussis ; quatre fichiers déployés après sauvegarde contrôlée, références 10840/10841 retrouvées ; anciennes lignes et solde inchangés. Affichage local/production vérifié avec session simulée.
